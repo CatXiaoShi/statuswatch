@@ -25,6 +25,7 @@ import java.util.Date
 import java.util.Locale
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
+import luolang.status.ui.Txt
 
 @Composable
 fun HeaderCard(device: DeviceInfo?, snapshot: Snapshot?) {
@@ -42,7 +43,7 @@ fun HeaderCard(device: DeviceInfo?, snapshot: Snapshot?) {
                     val gpu = device?.gpu?.takeIf { it.isNotBlank() } ?: "—"
                     val gl = device?.opengl?.takeIf { it.isNotBlank() }
                         ?.lineSequence()?.firstOrNull()?.trim() ?: "—"
-                    Text(
+                    Txt(
                         text = "CPU · $hw",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -50,7 +51,7 @@ fun HeaderCard(device: DeviceInfo?, snapshot: Snapshot?) {
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(2.dp))
-                    Text(
+                    Txt(
                         text = "GPU · $gpu",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -58,7 +59,7 @@ fun HeaderCard(device: DeviceInfo?, snapshot: Snapshot?) {
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(2.dp))
-                    Text(
+                    Txt(
                         text = "OpenGL · $gl",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -68,7 +69,7 @@ fun HeaderCard(device: DeviceInfo?, snapshot: Snapshot?) {
                 }
                 Spacer(Modifier.padding(horizontal = 8.dp))
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(
+                    Txt(
                         text = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date()),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
@@ -76,7 +77,7 @@ fun HeaderCard(device: DeviceInfo?, snapshot: Snapshot?) {
                     Spacer(Modifier.height(2.dp))
                     val rx = snapshot?.netRxRateBps ?: 0.0
                     val tx = snapshot?.netTxRateBps ?: 0.0
-                    Text(
+                    Txt(
                         text = "↓ ${formatRate(rx)}  ↑ ${formatRate(tx)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -84,7 +85,7 @@ fun HeaderCard(device: DeviceInfo?, snapshot: Snapshot?) {
                     Spacer(Modifier.height(2.dp))
                     val cap = snapshot?.battery?.capacityPct ?: 0
                     val bt = snapshot?.batteryTempC()
-                    Text(
+                    Txt(
                         text = if (bt != null) "电量 $cap% · $bt°C"
                         else "电量 $cap%",
                         style = MaterialTheme.typography.bodySmall,

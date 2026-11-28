@@ -43,6 +43,7 @@ import java.util.Locale
 import luolang.status.ui.LocalOpaqueScheme
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
+import luolang.status.ui.Txt
 
 private val ReadBlue = Color(0xFF3482FF)
 private val WriteOrange = Color(0xFFFF8A00)
@@ -77,13 +78,13 @@ fun DiskCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                    Text(
+                    Txt(
                         text = "存储 I/O",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(2.dp))
-                    Text(
+                    Txt(
                         text = "读 ${formatSpeed(readMbps)}",
                         style = MaterialTheme.typography.titleMedium,
                         color = ReadBlue,
@@ -91,7 +92,7 @@ fun DiskCard(
                         maxLines = 1,
                         softWrap = false,
                     )
-                    Text(
+                    Txt(
                         text = "写 ${formatSpeed(writeMbps)}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = WriteOrange,
@@ -145,7 +146,7 @@ fun DiskCard(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Text(
+                Txt(
                     text = "${formatBytes(used)} / ${formatBytes(total)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -158,7 +159,7 @@ fun DiskCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                Txt(
                     text = buildString {
                         append(disk?.fsType?.ifEmpty { "—" } ?: "—")
                         append(" · ")
@@ -213,12 +214,12 @@ private fun healthState(disk: DiskInfo?): HealthState {
 @Composable
 private fun SmallStat(label: String, value: String) {
     Column {
-        Text(
+        Txt(
             text = value,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -234,7 +235,7 @@ private fun Pill(text: String, color: Color) {
             .background(color.copy(alpha = 0.16f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
-        Text(
+        Txt(
             text = text,
             style = MaterialTheme.typography.labelLarge,
             color = color,
@@ -246,7 +247,7 @@ private fun Pill(text: String, color: Color) {
 private fun DiskDetail(disk: DiskInfo?, device: DeviceInfo?, snapshot: Snapshot?) {
     val temp = snapshot?.diskTempC()
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-        Text(
+        Txt(
             text = "存储详情",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
@@ -280,7 +281,7 @@ private fun DiskDetail(disk: DiskInfo?, device: DeviceInfo?, snapshot: Snapshot?
         Spacer(Modifier.height(10.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
         Spacer(Modifier.height(10.dp))
-        Text(
+        Txt(
             text = "数据来自 /proc/diskstats、UFS health_descriptor、F2FS/EXT4 lifetime_write_kbytes，" +
                 "部分设备可能不提供寿命与温度信息。",
             style = MaterialTheme.typography.bodySmall,
@@ -296,13 +297,13 @@ private fun DetailRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(104.dp),
         )
-        Text(
+        Txt(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,

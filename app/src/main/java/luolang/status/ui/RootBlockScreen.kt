@@ -51,7 +51,7 @@ fun SplashScreen() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator()
             Spacer(Modifier.height(16.dp))
-            Text(
+            Txt(
                 text = "正在检测权限…",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -93,7 +93,7 @@ fun RootBlockScreen(
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
+                Txt(
                     text = "汐",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.primary,
@@ -101,13 +101,13 @@ fun RootBlockScreen(
             }
 
             Spacer(Modifier.height(16.dp))
-            Text(
+            Txt(
                 text = "还没有采集权限",
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(8.dp))
-            Text(
+            Txt(
                 text = "洛水流汐需要 Root 或 Shizuku 才能读取完整的性能与温度数据。\n没有授权也可以先用普通模式体验。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -124,7 +124,7 @@ fun RootBlockScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(text = "检测结果", style = MaterialTheme.typography.titleMedium)
+                    Txt(text = "检测结果", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
                     StatusRow(
                         "Root",
@@ -160,13 +160,13 @@ fun RootBlockScreen(
                     )
                     Spacer(Modifier.size(8.dp))
                 }
-                Text(if (requesting) "检测中…" else "重试授权")
+                Txt(if (requesting) "检测中…" else "重试授权")
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onUseNormal, modifier = Modifier.fillMaxWidth()) {
-                Text("使用普通模式")
+                Txt("使用普通模式")
             }
-            TextButton(onClick = onExit) { Text("退出") }
+            TextButton(onClick = onExit) { Txt("退出") }
 
             Spacer(Modifier.height(20.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHighest)
@@ -184,8 +184,8 @@ private fun StatusRow(label: String, value: String, ok: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        Text(
+        Txt(text = label, style = MaterialTheme.typography.bodyMedium)
+        Txt(
             text = value,
             style = MaterialTheme.typography.labelLarge,
             color = if (ok) OkGreen else WarnOrange,

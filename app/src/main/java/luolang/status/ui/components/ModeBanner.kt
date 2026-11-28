@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import luolang.status.monitor.Engine
 import luolang.status.monitor.Mode
+import luolang.status.ui.Txt
 
 /**
  * 顶部模式提示：不是 Root 时告诉用户哪些数据会缺失，点一下去设置。
@@ -49,19 +50,19 @@ fun ModeBanner(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
                     .background(color),
             )
             Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(
+                Txt(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
+                Txt(
                     text = desc,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.size(8.dp))
-            Text(
+            Txt(
                 text = "去设置 ›",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
@@ -74,12 +75,12 @@ fun ModeBanner(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun SamplingErrorBanner(text: String, modifier: Modifier = Modifier) {
     GlassCard(modifier = modifier.fillMaxWidth()) {
-        Text(
+        Txt(
             text = "采样异常：$text",
             style = MaterialTheme.typography.bodySmall,
             color = Color(0xFFFF6B63),
         )
-        Text(
+        Txt(
             text = "可在设置页点「采样自检」查看当前模式能执行哪些命令。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

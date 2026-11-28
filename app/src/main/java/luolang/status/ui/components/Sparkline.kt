@@ -402,7 +402,11 @@ fun MultiLineChart(
 
         drawText(
             textMeasurer = textMeasurer,
-            text = "最近 $maxCount 个采样点",
+            text = if (luolang.status.ui.I18n.isEnglish()) {
+                "Recent $maxCount samples"
+            } else {
+                "最近 $maxCount 个采样点"
+            },
             topLeft = Offset(leftInset, size.height - bottomInset + 1f),
             style = TextStyle(color = axisColor, fontSize = 9.sp),
         )

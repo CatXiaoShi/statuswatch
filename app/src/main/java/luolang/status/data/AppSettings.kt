@@ -22,6 +22,12 @@ enum class BlurLevel(val label: String, val radius: Float) {
     OFF("无", 0f), LIGHT("轻", 8f), MEDIUM("中", 18f), STRONG("强", 32f)
 }
 
+/** 界面语言。 */
+enum class AppLanguage(val label: String) {
+    ZH("中文"),
+    EN("English"),
+}
+
 /** 界面风格：MIUIX（大圆角、白卡片）或 Material 3（标准圆角、色调卡片）。 */
 enum class UiStyle(val label: String) {
     MIUIX("MIUIX"),
@@ -75,6 +81,7 @@ data class AppSettings(
     /** 自定义 su 可执行文件（可带参数），例如 `su` / `/system/xbin/su`。 */
     val suPath: String = "su",
     val uiStyle: UiStyle = UiStyle.MIUIX,
+    val language: AppLanguage = AppLanguage.ZH,
     val powerUnit: String = "auto",
     val powerInvert: Boolean = false,
     val powerScale: Float = 1f,
@@ -160,6 +167,8 @@ object SettingsStore {
             suPath = sp.getString(K_SU_PATH, d.suPath) ?: d.suPath,
             uiStyle = sp.getString(K_UI_STYLE, d.uiStyle.name)
                 ?.let { runCatching { UiStyle.valueOf(it) }.getOrNull() } ?: d.uiStyle,
+            language = sp.getString(K_LANGUAGE, d.language.name)
+                ?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() } ?: d.language,
             powerUnit = sp.getString(K_POWER_UNIT, d.powerUnit) ?: d.powerUnit,
             powerInvert = sp.getBoolean(K_POWER_INVERT, d.powerInvert),
             powerScale = sp.getFloat(K_POWER_SCALE, d.powerScale),
@@ -185,6 +194,7 @@ object SettingsStore {
             .putBoolean(K_SHIZUKU, s.shizukuEnabled)
             .putString(K_SU_PATH, s.suPath)
             .putString(K_UI_STYLE, s.uiStyle.name)
+            .putString(K_LANGUAGE, s.language.name)
             .putString(K_POWER_UNIT, s.powerUnit)
             .putBoolean(K_POWER_INVERT, s.powerInvert)
             .putFloat(K_POWER_SCALE, s.powerScale)
@@ -208,6 +218,7 @@ object SettingsStore {
     private const val K_SHIZUKU = "shizuku_enabled"
     private const val K_SU_PATH = "su_path"
     private const val K_UI_STYLE = "ui_style"
+    private const val K_LANGUAGE = "language"
     private const val K_POWER_UNIT = "power_unit"
     private const val K_POWER_INVERT = "power_invert"
     private const val K_POWER_SCALE = "power_scale"

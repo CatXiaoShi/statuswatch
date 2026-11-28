@@ -47,24 +47,24 @@ fun PowerSettingsDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = appDialogShape(),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = (LocalOpaqueScheme.current ?: MaterialTheme.colorScheme).surfaceContainerLow,
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
-                Text(
+                Txt(
                     text = "功耗校准",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(
+                Txt(
                     text = "不同设备的电流单位与方向可能不同。数值异常时可在这里手动校正。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 Spacer(Modifier.height(16.dp))
-                Text(
+                Txt(
                     text = "电流单位",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -82,12 +82,12 @@ fun PowerSettingsDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        Txt(
                             text = "反转充放电方向",
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        Text(
+                        Txt(
                             text = "默认充电为正、放电为负",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -101,13 +101,13 @@ fun PowerSettingsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
+                    Txt(
                         text = "校准系数",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(
+                    Txt(
                         text = String.format(Locale.US, "×%.1f", scale),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
@@ -125,7 +125,7 @@ fun PowerSettingsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = onDismiss) { Text("取消") }
+                    TextButton(onClick = onDismiss) { Txt("取消") }
                     TextButton(
                         onClick = {
                             onConfirm(
@@ -136,7 +136,7 @@ fun PowerSettingsDialog(
                                 ),
                             )
                         },
-                    ) { Text("保存") }
+                    ) { Txt("保存") }
                 }
             }
         }
@@ -161,7 +161,7 @@ private fun UnitChip(
             .clickable { onSelect(value) }
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             color = if (isSelected) MaterialTheme.colorScheme.primary

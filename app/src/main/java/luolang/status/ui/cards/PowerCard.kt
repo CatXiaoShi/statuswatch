@@ -34,6 +34,7 @@ import luolang.status.ui.components.Sparkline
 import java.util.Locale
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
+import luolang.status.ui.Txt
 
 private val ChargingGreen = Color(0xFF43A047)
 private val DischargingOrange = Color(0xFFFF8A00)
@@ -71,12 +72,12 @@ fun PowerCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    Txt(
                         text = "功耗",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
+                    Txt(
                         text = String.format(Locale.US, "%+.1f W", powerW),
                         style = MaterialTheme.typography.headlineSmall,
                         color = accent,
@@ -104,14 +105,14 @@ fun PowerCard(
                         .background(accent.copy(alpha = 0.16f))
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 ) {
-                    Text(
+                    Txt(
                         text = status,
                         style = MaterialTheme.typography.labelLarge,
                         color = accent,
                     )
                 }
                 Spacer(Modifier.size(8.dp))
-                Text(
+                Txt(
                     text = "充电为正 · 放电为负",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -124,7 +125,7 @@ fun PowerCard(
                         .clickable { showSettings = true }
                         .padding(horizontal = 12.dp, vertical = 5.dp),
                 ) {
-                    Text(
+                    Txt(
                         text = "校准",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,

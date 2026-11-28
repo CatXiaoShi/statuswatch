@@ -29,6 +29,7 @@ import luolang.status.ui.formatFreqMhz
 import java.util.Locale
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
+import luolang.status.ui.Txt
 
 private val GpuTeal = Color(0xFF00B3A4)
 private val GpuHot = Color(0xFFFF3B30)
@@ -51,12 +52,12 @@ fun GpuCard(snapshot: Snapshot?, history: List<Float>) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    Txt(
                         text = "GPU 负载",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
+                    Txt(
                         text = if (gpuAvailable) String.format(Locale.US, "%.0f%%", load) else "—",
                         style = MaterialTheme.typography.headlineSmall,
                         color = accent,
@@ -83,7 +84,7 @@ fun GpuCard(snapshot: Snapshot?, history: List<Float>) {
             Spacer(Modifier.height(10.dp))
 
             if (gpu == null || !gpu.available) {
-                Text(
+                Txt(
                     text = "GPU 不可用（未找到 kgsl 节点或设备不支持）",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -112,7 +113,7 @@ fun GpuCard(snapshot: Snapshot?, history: List<Float>) {
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 ) {
-                    Text(
+                    Txt(
                         text = "型号 ${gpu.model.ifEmpty { "—" }}",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -126,12 +127,12 @@ fun GpuCard(snapshot: Snapshot?, history: List<Float>) {
 @Composable
 private fun GpuStat(label: String, value: String) {
     Column(modifier = Modifier.width(150.dp)) {
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
+        Txt(
             text = value,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,

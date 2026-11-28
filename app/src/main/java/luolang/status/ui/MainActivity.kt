@@ -66,28 +66,31 @@ class MainActivity : ComponentActivity() {
     private fun handleCaptureIntent() {
         val name = intent?.getStringExtra(EXTRA_SHOT) ?: return
         intent?.removeExtra(EXTRA_SHOT)
-        window.decorView.postDelayed({ captureWindow(name) }, 1500L)
+        window.decorView.postDelayed({ runCatching { captureWindow(name) } }, 2000L)
     }
 
     /** 用 PixelCopy 截取本应用窗口（不含系统悬浮窗），存到相册。 */
     fun captureWindow(name: String) {
         val view = window.decorView
         if (view.width <= 0 || view.height <= 0) return
+        if (!view.isAttachedToWindow || view.windowToken == null) return
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         val handler = android.os.Handler(mainLooper)
-        PixelCopy.request(
+        runCatching {
+            PixelCopy.request(
             window,
             bitmap,
-            { result ->
-                if (result == PixelCopy.SUCCESS) {
-                    runCatching { saveToGallery(bitmap, name) }
-                    Toast.makeText(this, "截图已保存到相册", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, "截图失败：$result", Toast.LENGTH_SHORT).show()
-                }
-            },
-            handler,
-        )
+                { result ->
+                    if (result == PixelCopy.SUCCESS) {
+                        runCatching { saveToGallery(bitmap, name) }
+                        Toast.makeText(this, "截图已保存到相册", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this, "截图失败：$result", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                handler,
+            )
+        }
     }
 
     private fun saveToGallery(bitmap: Bitmap, name: String) {

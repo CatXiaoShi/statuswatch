@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
 import luolang.status.ui.appChipShape
+import luolang.status.ui.Txt
 
 /** 统一的大圆角卡片容器（MIUIX 风格）。 */
 @Composable
@@ -82,7 +83,7 @@ fun PillButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         content?.invoke()
-        Text(
+        Txt(
             text = text,
             style = MaterialTheme.typography.labelLarge,
             color = fg,
@@ -94,7 +95,7 @@ fun PillButton(
 /** 分组标题。 */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
+    Txt(
         text = text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -143,9 +144,9 @@ fun SettingRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Txt(text = title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) {
-                Text(
+                Txt(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -186,8 +187,8 @@ fun ValueSlider(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(
+            Txt(text = title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Txt(
                 text = valueText,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
@@ -211,14 +212,14 @@ fun InfoRow(label: String, value: String) {
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(12.dp))
-        Text(
+        Txt(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
@@ -235,7 +236,7 @@ fun Badge(text: String, color: Color, modifier: Modifier = Modifier) {
         shape = RoundedCornerShape(50),
         color = color.copy(alpha = 0.16f),
     ) {
-        Text(
+        Txt(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = color,
@@ -249,7 +250,7 @@ fun Badge(text: String, color: Color, modifier: Modifier = Modifier) {
 fun EmptyHint(text: String) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)) {
         Spacer(Modifier.height(4.dp))
-        Text(
+        Txt(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

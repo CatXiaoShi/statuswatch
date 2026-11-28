@@ -19,6 +19,7 @@ import luolang.status.ui.formatUptime
 import java.util.Locale
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
+import luolang.status.ui.Txt
 
 @Composable
 fun FooterCard(snapshot: Snapshot?) {
@@ -53,12 +54,12 @@ fun FooterCard(snapshot: Snapshot?) {
 @Composable
 private fun FooterMetric(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+        Txt(
             text = value,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

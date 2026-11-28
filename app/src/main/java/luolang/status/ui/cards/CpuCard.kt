@@ -32,6 +32,7 @@ import luolang.status.ui.formatFreqMhz
 import java.util.Locale
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
+import luolang.status.ui.Txt
 
 private val CpuBlue = Color(0xFF3482FF)
 private val CpuHot = Color(0xFFFF3B30)
@@ -56,12 +57,12 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    Txt(
                         text = "CPU 负载",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
+                    Txt(
                         text = if (cpuAvailable) String.format(Locale.US, "%.0f%%", usage) else "—",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -87,7 +88,7 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
 
             if (!cpuAvailable) {
                 Spacer(Modifier.height(4.dp))
-                Text(
+                Txt(
                     text = "当前模式读不到 /proc/stat，CPU 占用与负载无法显示；频率与温度仍可读取。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -102,12 +103,12 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                Txt(
                     text = "运行 ${snapshot?.procsRunning ?: 0} · 阻塞 ${snapshot?.procsBlocked ?: 0}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
+                Txt(
                     text = String.format(
                         Locale.US,
                         "Load %.1f · %.1f · %.1f",
@@ -149,19 +150,19 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
+                        Txt(
                             text = compactCpus(p.cpus).ifEmpty { "?" },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.width(46.dp),
                         )
-                        Text(
+                        Txt(
                             text = p.governor.ifEmpty { "—" },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f),
                         )
-                        Text(
+                        Txt(
                             text = "${p.minKhz / 1000}–${p.maxKhz / 1000} MHz",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -171,7 +172,7 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
             }
             if (online.isNotEmpty()) {
                 Spacer(Modifier.height(2.dp))
-                Text(
+                Txt(
                     text = "在线核心 · $online",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -195,13 +196,13 @@ private fun CoreCell(core: CpuCore, load: Float) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            Txt(
                 text = "C${core.index}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.width(4.dp))
-            Text(
+            Txt(
                 text = if (available) String.format(Locale.US, "%.0f%%", load) else "—",
                 style = MaterialTheme.typography.bodySmall,
                 color = barColor,
@@ -224,13 +225,13 @@ private fun CoreCell(core: CpuCore, load: Float) {
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text(
+        Txt(
             text = formatFreqMhz(core.freqKhz),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
         if (core.maxKhz > 0) {
-            Text(
+            Txt(
                 text = "max ${core.maxKhz / 1000}",
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -247,7 +248,7 @@ fun TempPill(temp: Float, modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
-        Text(
+        Txt(
             text = String.format(Locale.US, "%.0f°C", temp),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

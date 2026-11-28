@@ -28,16 +28,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import luolang.status.AppInfo
 import luolang.status.R
 import luolang.status.ui.LocalOpaqueScheme
 import luolang.status.ui.appDialogShape
 
 private const val APP_NAME = "洛水流汐"
-private const val AUTHOR = "洛狼LewoWoff"
-private const val QQ = "1504273583"
-private const val EMAIL = "lewowoff@foxmail.com"
-private const val GITHUB = "https://github.com/CatXiaoShi"
-private const val LICENSE_URL = "https://www.apache.org/licenses/LICENSE-2.0"
+private const val AUTHOR = AppInfo.AUTHOR
+private const val QQ = AppInfo.QQ
+private const val EMAIL = AppInfo.EMAIL
+private const val GITHUB = AppInfo.GITHUB
+private const val LICENSE_URL = AppInfo.LICENSE_URL
 
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
@@ -65,17 +66,26 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 )
 
                 Spacer(Modifier.height(12.dp))
-                Text(
+                Txt(
                     text = APP_NAME,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
 
+                Spacer(Modifier.height(4.dp))
+                Txt(
+                    text = "v" + AppInfo.VERSION,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
                 Spacer(Modifier.height(16.dp))
                 SoftDivider()
                 Spacer(Modifier.height(12.dp))
 
+                InfoRow("版本", AppInfo.VERSION)
+                InfoRow("项目地址", "CatXiaoShi/statuswatch", AppInfo.REPO_URL)
                 InfoRow("作者", AUTHOR)
                 InfoRow("QQ", QQ)
                 InfoRow("E-Mail", EMAIL, "mailto:$EMAIL")
@@ -83,7 +93,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
 
                 Spacer(Modifier.height(10.dp))
                 val uriHandler = LocalUriHandler.current
-                Text(
+                Txt(
                     text = "开源协议 · Apache License 2.0",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
@@ -125,14 +135,14 @@ private fun InfoRow(label: String, value: String, uri: String? = null) {
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.widthIn(min = 56.dp),
         )
         Spacer(Modifier.size(8.dp))
-        Text(
+        Txt(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             color = if (uri != null) MaterialTheme.colorScheme.primary

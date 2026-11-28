@@ -62,12 +62,12 @@ fun ThermalConfigScreen() {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        Txt(
                             text = "系统温控配置",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        Text(
+                        Txt(
                             text = "全部为只读读取，不修改任何系统设置",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -95,9 +95,9 @@ fun ThermalConfigScreen() {
                         SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(config.sampledAt)),
                     )
                 }
-                TextButton(onClick = { reload++ }) { Text("重新读取") }
+                TextButton(onClick = { reload++ }) { Txt("重新读取") }
                 config.error?.let {
-                    Text(
+                    Txt(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
@@ -109,7 +109,7 @@ fun ThermalConfigScreen() {
         if (config.isEmpty && !loading) {
             item {
                 GlassCard {
-                    Text(
+                    Txt(
                         text = "没有读到温控参数。普通模式下 /sys/class/thermal 通常仍可读，若这里为空说明内核没有导出热区。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -136,20 +136,20 @@ private fun ThermalSectionCard(section: ThermalSection) {
 
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            Txt(
                 text = section.title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            Text(
+            Txt(
                 text = "${section.rows.size} 项",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         section.note?.let {
-            Text(
+            Txt(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -166,13 +166,13 @@ private fun ThermalSectionCard(section: ThermalSection) {
                     modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    Text(
+                    Txt(
                         text = row.label,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(
+                    Txt(
                         text = row.value,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -184,7 +184,7 @@ private fun ThermalSectionCard(section: ThermalSection) {
         }
         if (section.rows.size > 8) {
             TextButton(onClick = { expanded = !expanded }) {
-                Text(if (expanded) "收起" else "展开全部 ${section.rows.size} 项")
+                Txt(if (expanded) "收起" else "展开全部 ${section.rows.size} 项")
             }
         }
     }

@@ -44,6 +44,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import luolang.status.R
+import luolang.status.AppInfo
 import luolang.status.data.AppSettings
 import luolang.status.data.UiStyle
 import luolang.status.monitor.Engine
@@ -102,7 +103,7 @@ fun AppRoot(
                                 contentDescription = "概览",
                             )
                         },
-                        label = { Text("概览") },
+                        label = { Txt("概览") },
                         colors = navColors(),
                     )
                     NavigationBarItem(
@@ -114,7 +115,7 @@ fun AppRoot(
                                 contentDescription = "工具",
                             )
                         },
-                        label = { Text("工具") },
+                        label = { Txt("工具") },
                         colors = navColors(),
                     )
                 }
@@ -189,7 +190,7 @@ private fun AppTopBar(
         Route.Thermal -> "温控参数"
     }
     val subtitle = when (route) {
-        Route.Main -> "实时性能与温控监控"
+        Route.Main -> "v" + AppInfo.VERSION
         Route.Settings -> "首页 › 设置 · 采样、显示、个性化与权限"
         Route.Thermal -> "工具 › 温控参数 · 只读读取系统温控配置"
     }
@@ -212,7 +213,7 @@ private fun AppTopBar(
         }
         Column(modifier = Modifier.weight(1f)) {
             val style = appStyle()
-            Text(
+            Txt(
                 text = title,
                 style = if (style.style == UiStyle.MATERIAL3) {
                     MaterialTheme.typography.titleLarge.copy(
@@ -226,7 +227,7 @@ private fun AppTopBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
+            Txt(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -282,7 +283,7 @@ private fun ModePill() {
                 .clip(CircleShape)
                 .background(color),
         )
-        Text(
+        Txt(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = color,

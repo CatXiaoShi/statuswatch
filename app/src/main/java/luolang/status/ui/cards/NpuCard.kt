@@ -40,6 +40,7 @@ import luolang.status.ui.formatInt
 import java.util.Locale
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
+import luolang.status.ui.Txt
 
 private val NpuNormal = Color(0xFFBA68C8)
 private val NpuHot = Color(0xFFE91E63)
@@ -63,13 +64,13 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    Txt(
                         text = "NPU利用率",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
-                    Text(
+                    Txt(
                         text = if (npuAvailable) String.format(Locale.US, "%.0f%%", hmx) else "—",
                         style = MaterialTheme.typography.headlineSmall,
                         color = accent,
@@ -108,7 +109,7 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
                             )
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text(
+                        Txt(
                             text = "HMX 电源: ${if (powerOn) "ON" else "OFF"}",
                             style = MaterialTheme.typography.labelLarge,
                             color = if (powerOn) Color(0xFF43A047)
@@ -135,7 +136,7 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                Txt(
                     text = "参数说明",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -168,7 +169,7 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
 @Composable
 private fun NpuStatGrid(npu: NpuInfo?) {
     if (npu == null || !npu.available) {
-        Text(
+        Txt(
             text = "NPU 不可用（未挂载 debugfs 或设备不支持 CDSP 监控）",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -188,12 +189,12 @@ private fun NpuStatGrid(npu: NpuInfo?) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 rowItems.forEach { (label, value) ->
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        Txt(
                             text = label,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
+                        Txt(
                             text = value,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -210,14 +211,14 @@ private fun NpuStatGrid(npu: NpuInfo?) {
 @Composable
 private fun HelpRow(term: String, desc: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Text(
+        Txt(
             text = term,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(0.9f),
         )
         Spacer(Modifier.size(8.dp))
-        Text(
+        Txt(
             text = desc,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

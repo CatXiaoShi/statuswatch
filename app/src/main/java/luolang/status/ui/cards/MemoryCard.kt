@@ -45,6 +45,7 @@ import luolang.status.ui.pagesToBytes
 import java.util.Locale
 import luolang.status.ui.appCardColor
 import luolang.status.ui.appCardShape
+import luolang.status.ui.Txt
 
 @Composable
 fun MemoryCard(mem: MemoryInfo?, history: List<Float>, device: DeviceInfo? = null) {
@@ -70,12 +71,12 @@ fun MemoryCard(mem: MemoryInfo?, history: List<Float>, device: DeviceInfo? = nul
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    Txt(
                         text = "内存占用",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
+                    Txt(
                         text = String.format(Locale.US, "%.0f%%", mem?.ramPct ?: 0f),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -91,7 +92,7 @@ fun MemoryCard(mem: MemoryInfo?, history: List<Float>, device: DeviceInfo? = nul
                 )
             }
 
-            Text(
+            Txt(
                 text = buildString {
                     append("内存 · ")
                     append(ramLabel)
@@ -142,7 +143,7 @@ fun MemoryCard(mem: MemoryInfo?, history: List<Float>, device: DeviceInfo? = nul
                     .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                Txt(
                     text = "ZRAM 状态${mem?.zramAlgo?.let { " ($it)" } ?: ""}",
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f),
@@ -165,7 +166,7 @@ fun MemoryCard(mem: MemoryInfo?, history: List<Float>, device: DeviceInfo? = nul
                     }
                     SwapIoDetail(mem = mem)
                     Spacer(Modifier.height(4.dp))
-                    Text(
+                    Txt(
                         text = "拓展内存 · 回写块已使用: ${formatBytes(mem.zramExtBytes)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -182,7 +183,7 @@ private fun BarRow(label: String, usedText: String, totalText: String, pct: Floa
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -205,7 +206,7 @@ private fun BarRow(label: String, usedText: String, totalText: String, pct: Floa
             )
         }
         Spacer(Modifier.size(8.dp))
-        Text(
+        Txt(
             text = "$usedText / $totalText",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
@@ -217,7 +218,7 @@ private fun BarRow(label: String, usedText: String, totalText: String, pct: Floa
 private fun ZramDetail(mem: MemoryInfo) {
     Column {
         if (mem.zramOrigBytes <= 0L) {
-            Text(
+            Txt(
                 text = "该设备未开放 ZRAM 压缩统计节点",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -226,14 +227,14 @@ private fun ZramDetail(mem: MemoryInfo) {
         }
         val ratio = mem.zramRatioPct
         val ratioColor = if (ratio <= 50f) Color(0xFF43A047) else MaterialTheme.colorScheme.error
-        Text(
+        Txt(
             text = "原始数据 ${formatBytes(mem.zramOrigBytes)} → 压缩后 ${formatBytes(mem.zramComprBytes)} → 物理占用 ${formatBytes(mem.zramMemUsedBytes)}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            Txt(
                 text = "压缩率 ",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -244,7 +245,7 @@ private fun ZramDetail(mem: MemoryInfo) {
                     .background(ratioColor.copy(alpha = 0.16f))
                     .padding(horizontal = 8.dp, vertical = 2.dp),
             ) {
-                Text(
+                Txt(
                     text = String.format(Locale.US, "%.1f%%", ratio),
                     style = MaterialTheme.typography.labelLarge,
                     color = ratioColor,
@@ -267,7 +268,7 @@ private fun SwapIoDetail(mem: MemoryInfo) {
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp),
             )
-            Text(
+            Txt(
                 text = " 读出 ${formatBytes(pagesToBytes(mem.pswpinPages))}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -280,7 +281,7 @@ private fun SwapIoDetail(mem: MemoryInfo) {
                 tint = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.size(16.dp),
             )
-            Text(
+            Txt(
                 text = "写入 ${formatBytes(pagesToBytes(mem.pswpoutPages))}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

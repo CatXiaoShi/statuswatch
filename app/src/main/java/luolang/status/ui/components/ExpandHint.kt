@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import luolang.status.ui.Txt
 
 /**
  * 卡片底部「可展开」提示：告诉用户这里点一下还有一层内容。
@@ -33,12 +34,12 @@ fun ExpandHint(
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
         Spacer(Modifier.size(8.dp))
-        Text(
+        Txt(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
+        Txt(
             text = if (expanded) " ⌃" else " ›",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,

@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import luolang.status.BuildConfig
+import luolang.status.data.AppLanguage
 import luolang.status.data.AppSettings
 import luolang.status.data.BlurLevel
 import luolang.status.data.DarkModeSetting
@@ -102,7 +103,7 @@ fun SettingsScreen(
         item { SectionTitle("采样与显示") }
         item {
             GlassCard {
-                Text("采样间隔", style = MaterialTheme.typography.bodyLarge)
+                Txt("采样间隔", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
                     options = SAMPLE_INTERVALS,
@@ -112,7 +113,7 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 InfoRow("本轮采集耗时", "${state.lastCostMs} ms")
-                Text(
+                Txt(
                     text = "间隔越短曲线越细腻，但耗电与 CPU 占用也会上升；0.1s 建议只在排查问题时使用。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -120,7 +121,7 @@ fun SettingsScreen(
                 )
 
                 Spacer(Modifier.height(14.dp))
-                Text("显示方式", style = MaterialTheme.typography.bodyLarge)
+                Txt("显示方式", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
                     options = DisplayMode.entries,
@@ -130,7 +131,7 @@ fun SettingsScreen(
                 )
 
                 Spacer(Modifier.height(14.dp))
-                Text("深色模式", style = MaterialTheme.typography.bodyLarge)
+                Txt("深色模式", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
                     options = DarkModeSetting.entries,
@@ -140,7 +141,17 @@ fun SettingsScreen(
                 )
 
                 Spacer(Modifier.height(14.dp))
-                Text("界面风格", style = MaterialTheme.typography.bodyLarge)
+                Txt("语言 / Language", style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                ChipGroup(
+                    options = AppLanguage.entries,
+                    selected = settings.language,
+                    label = { it.label },
+                    onSelect = { lang -> settingsStore.update { it.copy(language = lang) } },
+                )
+
+                Spacer(Modifier.height(14.dp))
+                Txt("界面风格", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
                     options = UiStyle.entries,
@@ -148,7 +159,7 @@ fun SettingsScreen(
                     label = { style -> if (style == UiStyle.MATERIAL3) "MD3" else "MIUIX" },
                     onSelect = { style -> settingsStore.update { it.copy(uiStyle = style) } },
                 )
-                Text(
+                Txt(
                     text = "MIUIX：大圆角 + 纯色卡片；MD3：标准圆角 + 色调卡片（跟随取色）。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -163,8 +174,8 @@ fun SettingsScreen(
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("当前模式", style = MaterialTheme.typography.bodyLarge)
-                        Text(
+                        Txt("当前模式", style = MaterialTheme.typography.bodyLarge)
+                        Txt(
                             text = modeDescription(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -201,7 +212,7 @@ fun SettingsScreen(
                 )
 
                 Spacer(Modifier.height(8.dp))
-                Text("采集模式", style = MaterialTheme.typography.bodyLarge)
+                Txt("采集模式", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
                     options = PermissionMode.entries,
@@ -216,11 +227,11 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     OutlinedButton(onClick = actions.retryMode) {
-                        Text(if (Engine.detecting) "检测中…" else "重新检测")
+                        Txt(if (Engine.detecting) "检测中…" else "重新检测")
                     }
                     if (Engine.shizukuInstalled && !Engine.shizukuGranted) {
                         OutlinedButton(onClick = actions.requestShizuku) {
-                            Text("Shizuku 授权")
+                            Txt("Shizuku 授权")
                         }
                     }
                     OutlinedButton(
@@ -234,15 +245,15 @@ fun SettingsScreen(
                                 probing = false
                             }
                         },
-                    ) { Text(if (probing) "自检中…" else "采样自检") }
+                    ) { Txt(if (probing) "自检中…" else "采样自检") }
                     if (Engine.mode == Mode.NORMAL && settings.permissionMode != PermissionMode.NORMAL) {
-                        OutlinedButton(onClick = actions.useNormalMode) { Text("使用普通模式") }
+                        OutlinedButton(onClick = actions.useNormalMode) { Txt("使用普通模式") }
                     }
                 }
 
                 Spacer(Modifier.height(12.dp))
-                Text("自定义 su 命令", style = MaterialTheme.typography.bodyLarge)
-                Text(
+                Txt("自定义 su 命令", style = MaterialTheme.typography.bodyLarge)
+                Txt(
                     text = "默认 su；可以填 /system/xbin/su、ksu 等路径（可带参数）。改完会自动重建常驻 shell。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -274,13 +285,13 @@ fun SettingsScreen(
                                 probing = false
                             }
                         },
-                    ) { Text("测试") }
+                    ) { Txt("测试") }
                 }
 
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHighest)
                 Spacer(Modifier.height(6.dp))
-                Text(
+                Txt(
                     text = "各模式能拿到的数据",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -300,7 +311,7 @@ fun SettingsScreen(
                     "温控服务 (ThermalService)",
                     Engine.mode != Mode.NORMAL,
                 )
-                Text(
+                Txt(
                     text = "以上为实际读到的能力；换模式后需重新采样一次才会刷新。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -327,11 +338,11 @@ fun SettingsScreen(
                     if (overlayGranted) "已授予" else "未授予",
                 )
                 if (!overlayGranted) {
-                    TextButton(onClick = actions.requestOverlay) { Text("去授予悬浮窗权限") }
+                    TextButton(onClick = actions.requestOverlay) { Txt("去授予悬浮窗权限") }
                 }
 
                 Spacer(Modifier.height(8.dp))
-                Text("显示内容", style = MaterialTheme.typography.bodyLarge)
+                Txt("显示内容", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -353,7 +364,7 @@ fun SettingsScreen(
                                 }
                                 .padding(horizontal = 12.dp, vertical = 7.dp),
                         ) {
-                            Text(
+                            Txt(
                                 text = item.label,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (selected) MaterialTheme.colorScheme.primary
@@ -371,7 +382,7 @@ fun SettingsScreen(
                     range = 0.3f..1f,
                     onValueChange = { v -> settingsStore.update { it.copy(overlayAlpha = v) } },
                 )
-                Text(
+                Txt(
                     text = "拖动可移动位置，点击回到应用，长按立即隐藏。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -389,17 +400,17 @@ fun SettingsScreen(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = actions.pickBackground) {
-                        Text(if (settings.backgroundPath != null) "更换图片" else "选择图片")
+                        Txt(if (settings.backgroundPath != null) "更换图片" else "选择图片")
                     }
                     if (settings.backgroundPath != null) {
                         TextButton(onClick = {
                             settingsStore.update { it.copy(backgroundPath = null) }
-                        }) { Text("移除") }
+                        }) { Txt("移除") }
                     }
                 }
 
                 Spacer(Modifier.height(12.dp))
-                Text("背景模糊", style = MaterialTheme.typography.bodyLarge)
+                Txt("背景模糊", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
                     options = BlurLevel.entries,
@@ -421,7 +432,7 @@ fun SettingsScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHighest)
                 Spacer(Modifier.height(12.dp))
 
-                Text("取色方式", style = MaterialTheme.typography.bodyLarge)
+                Txt("取色方式", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
                     options = ThemeMode.entries,
@@ -430,7 +441,7 @@ fun SettingsScreen(
                     onSelect = { mode -> settingsStore.update { it.copy(themeMode = mode) } },
                 )
                 if (settings.themeMode == ThemeMode.MONET && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-                    Text(
+                    Txt(
                         text = "当前系统版本低于 Android 12，莫奈取色不可用，将使用默认配色。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -451,7 +462,7 @@ fun SettingsScreen(
         item { SectionTitle("功耗校准") }
         item {
             GlassCard {
-                Text("单位", style = MaterialTheme.typography.bodyLarge)
+                Txt("单位", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
                     options = listOf("auto", "ua", "ma"),
@@ -502,15 +513,16 @@ fun SettingsScreen(
     probeResult?.let { result ->
         AlertDialog(
             onDismissRequest = { probeResult = null },
-            title = { Text("采样自检（${Engine.mode.label} 模式）") },
+            containerColor = (LocalOpaqueScheme.current ?: MaterialTheme.colorScheme).surfaceContainerLow,
+            title = { Txt("采样自检（${Engine.mode.label} 模式）") },
             text = {
-                Text(
+                Txt(
                     text = result,
                     style = MaterialTheme.typography.bodySmall,
                 )
             },
             confirmButton = {
-                TextButton(onClick = { probeResult = null }) { Text("关闭") }
+                TextButton(onClick = { probeResult = null }) { Txt("关闭") }
             },
         )
     }
@@ -528,12 +540,12 @@ private fun CapabilityRow(label: String, ok: Boolean) {
                 .clip(CircleShape)
                 .background(if (ok) OkGreen else Color(0xFFB0B0B8)),
         )
-        Text(
+        Txt(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f).padding(start = 8.dp),
         )
-        Text(
+        Txt(
             text = if (ok) "可用" else "不可用",
             style = MaterialTheme.typography.labelMedium,
             color = if (ok) OkGreen else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -584,7 +596,7 @@ private fun SeedColorPicker(seed: Int, onSeedChange: (Int) -> Unit) {
                 .clip(CircleShape)
                 .background(Color(seed)),
         )
-        Text(
+        Txt(
             text = String.format(Locale.US, "#%06X", seed and 0xFFFFFF),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

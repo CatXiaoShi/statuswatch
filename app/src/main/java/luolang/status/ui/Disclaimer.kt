@@ -28,7 +28,7 @@ fun DisclaimerBlock(
     bodyColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
+        Txt(
             text = title,
             style = titleStyle,
             fontWeight = FontWeight.SemiBold,
@@ -36,7 +36,7 @@ fun DisclaimerBlock(
         )
         Spacer(Modifier.height(8.dp))
         DISCLAIMER_LINES.forEach { line ->
-            Text(
+            Txt(
                 text = line,
                 style = bodyStyle,
                 color = bodyColor,

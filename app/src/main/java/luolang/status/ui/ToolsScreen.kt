@@ -112,12 +112,12 @@ private fun TemperatureChartCard(
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                Txt(
                     text = "温度曲线",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
+                Txt(
                     text = "把各传感器里可能是真实温度的读数合并到一张图",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -129,7 +129,7 @@ private fun TemperatureChartCard(
         Spacer(Modifier.height(12.dp))
 
         if (visibleCount == 0) {
-            Text(
+            Txt(
                 text = "暂无温度数据，请确认当前模式下能读取 /sys/class/thermal",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -169,13 +169,13 @@ private fun TemperatureChartCard(
                             .clip(CircleShape)
                             .background(color),
                     )
-                    Text(
+                    Txt(
                         text = s.label,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = 5.dp),
                     )
-                    Text(
+                    Txt(
                         text = if (current != null) String.format(Locale.US, " %.0f°", current) else " —",
                         style = MaterialTheme.typography.labelMedium,
                         color = color,
@@ -191,12 +191,12 @@ private fun ThermalConfigCard(config: ThermalConfig, onOpen: () -> Unit) {
     GlassCard(onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                Txt(
                     text = "温控参数",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
+                Txt(
                     text = "只读读取系统的温控服务、热区阈值与降温设备",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -207,7 +207,7 @@ private fun ThermalConfigCard(config: ThermalConfig, onOpen: () -> Unit) {
 
         Spacer(Modifier.height(10.dp))
         if (config.isEmpty) {
-            Text(
+            Txt(
                 text = config.error ?: "正在读取…",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -230,7 +230,7 @@ private fun ThermalConfigCard(config: ThermalConfig, onOpen: () -> Unit) {
 @Composable
 private fun SamplingStatusCard(state: Monitor.State) {
     GlassCard {
-        Text(
+        Txt(
             text = "采样状态",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,

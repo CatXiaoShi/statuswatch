@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import luolang.status.ui.Txt
 
 /**
  * 磁贴模式下的单指标卡片。
@@ -47,7 +48,7 @@ fun MetricTile(
         ),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp)) {
-            Text(
+            Txt(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -56,7 +57,7 @@ fun MetricTile(
             )
             Spacer(Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(
+                Txt(
                     text = value,
                     style = MaterialTheme.typography.headlineSmall,
                     color = color,
@@ -66,7 +67,7 @@ fun MetricTile(
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (unit != null) {
-                    Text(
+                    Txt(
                         text = unit,
                         style = MaterialTheme.typography.labelSmall,
                         color = color.copy(alpha = 0.8f),
@@ -86,7 +87,7 @@ fun MetricTile(
             }
             if (subtitle != null) {
                 Spacer(Modifier.height(6.dp))
-                Text(
+                Txt(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -85,7 +85,7 @@
 ### 权限模式
 
 - **Root 模式**：`su` 只提权一次，采样复用常驻 root shell，可读全部 `/proc`、`debugfs` 与 `sysfs`
-- **Shizuku 模式**：以 shell 身份采样，可读大部分 `/proc`、`sysfs` 与 `dumpsys`，无需 Root
+- **Shizuku 模式**：以 shell 身份采样，可读大部分 `/proc`、`sysfs`、`dumpsys` 与厂商节点，无需 Root
 - **普通模式**：不需要任何授权，只能读取应用可见的数据（CPU、内存、热区温度等）
 - 界面顶部实时标注当前模式，设置页列出各模式实际读到的能力（可用 / 不可用）
 - 设置页提供「采样自检」，一条命令看清当前模式能执行哪些操作
@@ -112,8 +112,8 @@
 
 ### 设置页
 
-- 采样间隔、显示方式、深色模式、权限与模式、
-  悬浮窗、个性化、功耗校准、关于与免责声明集中在一页
+- 采样间隔、显示方式、深色模式、界面风格（MIUIX / MD3）、语言（中文 / English）、
+  权限与模式、自定义 su、悬浮窗、个性化、功耗校准、关于与免责声明集中在一页
 
 ### 其他
 
@@ -137,7 +137,7 @@
 
 ### 安装
 
-1. 从 [Releases](../../releases) 下载最新的 APK（如 `statuswatch-v1.2.0.apk`）；
+1. 从 [Releases](../../releases) 下载最新的 APK（如 `statuswatch-v1.2.1.apk`）；
 2. 安装并打开；
 3. 在 Root 管理器中给「洛水流汐」授权；
 4. 回到应用点击「重试」，即可进入主界面。
@@ -273,8 +273,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 普通模式（应用自身权限）：CPU 负载与频率、内存 / Swap / ZRAM、热区温度、热区阈值等；
 GPU / NPU / 存储型号与 UFS 健康、ThermalService 数据通常读不到。
 
-Shizuku 模式（shell 身份）：在上面基础上还能读 `dumpsys`、更多 `sysfs`，以及大部分厂商节点；
-仍然无法挂载 `debugfs`，所以高通 NPU 的 `master_cdsp_stats` 依旧不可用。
+Shizuku 模式（shell 身份）：在上面基础上还能读 `dumpsys`、GPU / 存储型号与 UFS 健康、功耗与大部分厂商节点；
+高通 NPU 的 `master_cdsp_stats` 能否读取，取决于系统是否已挂载 debugfs 且对 shell 可读
+（本机实测可读，部分机型不可读）。
 
 设置页的「各模式能拿到的数据」与「采样自检」会给出当前设备上的真实结果。
 </details>
@@ -325,6 +326,16 @@ GPU 数据依赖 kgsl 节点（`/sys/class/kgsl/kgsl-3d0`），仅高通 Adreno 
 </details>
 
 ## 更新日志
+
+### v1.2.1
+
+- 修复温控参数页加载圈撑破卡片
+- 存储详情 / 关于改为不透明，其余页面保留毛玻璃效果
+- 曲线改为按采样间隔匀速左移，修复抽动
+- 新增界面风格切换：MIUIX / MD3（严格按 Material 3 的圆角、卡片色调与顶栏规格）
+- 新增自定义 su 命令（支持 /system/xbin/su、ksu 等路径，可测试）
+- 新增 Shizuku 支持总开关：关闭后不再请求授权，也不会出现在 Shizuku 的授权列表
+- 二级页面补上层级提示（如「工具 › 温控参数」）
 
 ### v1.2.0
 

@@ -18,11 +18,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -50,8 +52,10 @@ import luolang.status.data.OverlayItem
 import luolang.status.data.PermissionMode
 import luolang.status.data.SettingsStore
 import luolang.status.data.ThemeMode
+import luolang.status.data.UiStyle
 import luolang.status.monitor.Engine
 import luolang.status.monitor.Probes
+import luolang.status.monitor.RootShell
 import luolang.status.monitor.Mode
 import luolang.status.monitor.Monitor
 import luolang.status.monitor.ShizukuShell
@@ -134,6 +138,22 @@ fun SettingsScreen(
                     label = { it.label },
                     onSelect = { mode -> settingsStore.update { it.copy(darkMode = mode) } },
                 )
+
+                Spacer(Modifier.height(14.dp))
+                Text("界面风格", style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                ChipGroup(
+                    options = UiStyle.entries,
+                    selected = settings.uiStyle,
+                    label = { style -> if (style == UiStyle.MATERIAL3) "MD3" else "MIUIX" },
+                    onSelect = { style -> settingsStore.update { it.copy(uiStyle = style) } },
+                )
+                Text(
+                    text = "MIUIX：大圆角 + 纯色卡片；MD3：标准圆角 + 色调卡片（跟随取色）。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
         }
 
@@ -161,6 +181,26 @@ fun SettingsScreen(
                 }
 
                 Spacer(Modifier.height(12.dp))
+                SwitchRow(
+                    title = "启用 Shizuku 支持",
+                    subtitle = "开启后才会向 Shizuku 请求授权；关闭时不会出现在 Shizuku 的授权列表里",
+                    checked = settings.shizukuEnabled,
+                    onCheckedChange = { on ->
+                        settingsStore.update {
+                            it.copy(
+                                shizukuEnabled = on,
+                                permissionMode = if (!on && it.permissionMode == PermissionMode.SHIZUKU) {
+                                    PermissionMode.AUTO
+                                } else {
+                                    it.permissionMode
+                                },
+                            )
+                        }
+                        actions.retryMode()
+                    },
+                )
+
+                Spacer(Modifier.height(8.dp))
                 Text("采集模式", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 ChipGroup(
@@ -198,6 +238,43 @@ fun SettingsScreen(
                     if (Engine.mode == Mode.NORMAL && settings.permissionMode != PermissionMode.NORMAL) {
                         OutlinedButton(onClick = actions.useNormalMode) { Text("使用普通模式") }
                     }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                Text("自定义 su 命令", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = "默认 su；可以填 /system/xbin/su、ksu 等路径（可带参数）。改完会自动重建常驻 shell。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                var suDraft by remember { mutableStateOf(settings.suPath) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = suDraft,
+                        onValueChange = { value ->
+                            suDraft = value
+                            settingsStore.update { it.copy(suPath = value.ifBlank { "su" }) }
+                            RootShell.restart()
+                        },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            probing = true
+                            scope.launch {
+                                RootShell.restart()
+                                probeResult = withContext(Dispatchers.IO) {
+                                    val out = Engine.exec("id; echo PATH=" + System.getenv("PATH"), 6000) ?: "无输出"
+                                    "当前 su: " + settingsStore.state.suPath + "\n\n" + out
+                                }
+                                probing = false
+                            }
+                        },
+                    ) { Text("测试") }
                 }
 
                 Spacer(Modifier.height(12.dp))

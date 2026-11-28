@@ -49,8 +49,10 @@ object Engine {
     fun detect(context: Context, pref: PermissionMode = SettingsStore.state.permissionMode): Mode {
         detecting = true
         try {
-            shizukuInstalled = ShizukuShell.installed(context)
-            shizukuGranted = ShizukuShell.granted()
+            // 关闭 Shizuku 支持时完全不接触 Shizuku，也不会出现在其授权列表中
+            val shizukuOn = SettingsStore.state.shizukuEnabled
+            shizukuInstalled = shizukuOn && ShizukuShell.installed(context)
+            shizukuGranted = shizukuInstalled && ShizukuShell.granted()
             rootAvailable = when (pref) {
                 PermissionMode.NORMAL -> false
                 else -> RootManager.hasRoot()
@@ -106,8 +108,9 @@ object Engine {
 
     private fun available(): Boolean = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
 
-    /** 请求 Shizuku 授权；返回是否成功拉起。 */
+    /** 请求 Shizuku 授权；返回是否成功拉起。关闭 Shizuku 支持时不做任何事。 */
     fun requestShizuku(): Boolean {
+        if (!SettingsStore.state.shizukuEnabled) return false
         val ok = runCatching {
             if (!Shizuku.pingBinder()) return false
             Shizuku.requestPermission(ShizukuShell.REQUEST_CODE)

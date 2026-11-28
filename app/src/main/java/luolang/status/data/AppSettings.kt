@@ -22,6 +22,12 @@ enum class BlurLevel(val label: String, val radius: Float) {
     OFF("无", 0f), LIGHT("轻", 8f), MEDIUM("中", 18f), STRONG("强", 32f)
 }
 
+/** 界面风格：MIUIX（大圆角、白卡片）或 Material 3（标准圆角、色调卡片）。 */
+enum class UiStyle(val label: String) {
+    MIUIX("MIUIX"),
+    MATERIAL3("MD3"),
+}
+
 /** 权限模式。 */
 enum class PermissionMode(val label: String) {
     AUTO("自动"), NORMAL("普通模式"), SHIZUKU("Shizuku 模式")
@@ -64,6 +70,11 @@ data class AppSettings(
     val overlayX: Int = -1,
     val overlayY: Int = -1,
     val permissionMode: PermissionMode = PermissionMode.AUTO,
+    /** 是否启用 Shizuku：关闭后不会向 Shizuku 请求授权，也不会出现在其授权列表。 */
+    val shizukuEnabled: Boolean = false,
+    /** 自定义 su 可执行文件（可带参数），例如 `su` / `/system/xbin/su`。 */
+    val suPath: String = "su",
+    val uiStyle: UiStyle = UiStyle.MIUIX,
     val powerUnit: String = "auto",
     val powerInvert: Boolean = false,
     val powerScale: Float = 1f,
@@ -145,6 +156,10 @@ object SettingsStore {
             overlayY = sp.getInt(K_OV_Y, -1),
             permissionMode = sp.getString(K_MODE, d.permissionMode.name)
                 ?.let { runCatching { PermissionMode.valueOf(it) }.getOrNull() } ?: d.permissionMode,
+            shizukuEnabled = sp.getBoolean(K_SHIZUKU, d.shizukuEnabled),
+            suPath = sp.getString(K_SU_PATH, d.suPath) ?: d.suPath,
+            uiStyle = sp.getString(K_UI_STYLE, d.uiStyle.name)
+                ?.let { runCatching { UiStyle.valueOf(it) }.getOrNull() } ?: d.uiStyle,
             powerUnit = sp.getString(K_POWER_UNIT, d.powerUnit) ?: d.powerUnit,
             powerInvert = sp.getBoolean(K_POWER_INVERT, d.powerInvert),
             powerScale = sp.getFloat(K_POWER_SCALE, d.powerScale),
@@ -167,6 +182,9 @@ object SettingsStore {
             .putInt(K_OV_X, s.overlayX)
             .putInt(K_OV_Y, s.overlayY)
             .putString(K_MODE, s.permissionMode.name)
+            .putBoolean(K_SHIZUKU, s.shizukuEnabled)
+            .putString(K_SU_PATH, s.suPath)
+            .putString(K_UI_STYLE, s.uiStyle.name)
             .putString(K_POWER_UNIT, s.powerUnit)
             .putBoolean(K_POWER_INVERT, s.powerInvert)
             .putFloat(K_POWER_SCALE, s.powerScale)
@@ -187,6 +205,9 @@ object SettingsStore {
     private const val K_OV_X = "overlay_x"
     private const val K_OV_Y = "overlay_y"
     private const val K_MODE = "permission_mode"
+    private const val K_SHIZUKU = "shizuku_enabled"
+    private const val K_SU_PATH = "su_path"
+    private const val K_UI_STYLE = "ui_style"
     private const val K_POWER_UNIT = "power_unit"
     private const val K_POWER_INVERT = "power_invert"
     private const val K_POWER_SCALE = "power_scale"

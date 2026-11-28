@@ -32,6 +32,8 @@ import luolang.status.data.Snapshot
 import luolang.status.ui.PowerSettingsDialog
 import luolang.status.ui.components.Sparkline
 import java.util.Locale
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
 
 private val ChargingGreen = Color(0xFF43A047)
 private val DischargingOrange = Color(0xFFFF8A00)
@@ -60,10 +62,8 @@ fun PowerCard(
     val maxW = (history.maxOrNull() ?: 0f).coerceAtLeast(1f)
 
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(

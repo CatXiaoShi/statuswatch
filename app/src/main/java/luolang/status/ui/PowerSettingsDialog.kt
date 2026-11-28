@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import luolang.status.data.PowerSettings
 import java.util.Locale
+import luolang.status.ui.LocalOpaqueScheme
+import luolang.status.ui.appDialogShape
 
 @Composable
 fun PowerSettingsDialog(
@@ -44,7 +46,7 @@ fun PowerSettingsDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = appDialogShape(),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {

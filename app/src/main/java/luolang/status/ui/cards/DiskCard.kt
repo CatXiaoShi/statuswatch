@@ -40,6 +40,9 @@ import luolang.status.ui.components.DualSparkline
 import luolang.status.ui.components.ExpandHint
 import luolang.status.ui.formatBytes
 import java.util.Locale
+import luolang.status.ui.LocalOpaqueScheme
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
 
 private val ReadBlue = Color(0xFF3482FF)
 private val WriteOrange = Color(0xFFFF8A00)
@@ -64,10 +67,8 @@ fun DiskCard(
     val health = healthState(disk)
 
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
         modifier = Modifier.clickable { showSheet = true },
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
@@ -183,12 +184,15 @@ fun DiskCard(
     }
 
     if (showSheet) {
+        val opaque = LocalOpaqueScheme.current ?: MaterialTheme.colorScheme
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
             sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = opaque.surfaceContainerLow,
         ) {
-            DiskDetail(disk = disk, device = device, snapshot = snapshot)
+            MaterialTheme(colorScheme = opaque) {
+                DiskDetail(disk = disk, device = device, snapshot = snapshot)
+            }
         }
     }
 }

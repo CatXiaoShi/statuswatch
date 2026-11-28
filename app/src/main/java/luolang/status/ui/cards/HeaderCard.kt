@@ -23,14 +23,14 @@ import luolang.status.ui.formatRate
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
 
 @Composable
 fun HeaderCard(device: DeviceInfo?, snapshot: Snapshot?) {
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(

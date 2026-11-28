@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -44,10 +45,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import luolang.status.R
 import luolang.status.data.AppSettings
+import luolang.status.data.UiStyle
 import luolang.status.monitor.Engine
 import luolang.status.monitor.Mode
 import luolang.status.monitor.Monitor
 import luolang.status.ui.components.PillButton
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 private enum class Route { Main, Settings, Thermal }
 
@@ -186,13 +190,14 @@ private fun AppTopBar(
     }
     val subtitle = when (route) {
         Route.Main -> "实时性能与温控监控"
-        Route.Settings -> "采样、显示、个性化与权限"
-        Route.Thermal -> "只读读取系统温控配置"
+        Route.Settings -> "首页 › 设置 · 采样、显示、个性化与权限"
+        Route.Thermal -> "工具 › 温控参数 · 只读读取系统温控配置"
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
+            .heightIn(min = appStyle().topBarHeight)
             .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -206,9 +211,17 @@ private fun AppTopBar(
             }
         }
         Column(modifier = Modifier.weight(1f)) {
+            val style = appStyle()
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                style = if (style.style == UiStyle.MATERIAL3) {
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Normal,
+                    )
+                } else {
+                    MaterialTheme.typography.titleLarge
+                },
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

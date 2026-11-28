@@ -74,9 +74,28 @@ object RootShell {
         queue.clear()
     }
 
+    /** 用户自定义的 su 命令（可带参数），默认 `su`。 */
+    private fun suTokens(): List<String> {
+        val raw = runCatching { luolang.status.data.SettingsStore.state.suPath }
+            .getOrDefault("su")
+            .ifBlank { "su" }
+        return raw.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    }
+
+    /** 立即丢弃当前常驻 shell，下次 exec 会按新的 su 命令重建。 */
+    fun restart() = close()
+
     private fun start(): Boolean {
-        // 不同 root 管理器对交互式 su 的支持略有差异，依次尝试
-        for (cmd in listOf(listOf("su"), listOf("su", "-s", "/system/bin/sh"))) {
+        // 不同 root 管理器对交互式 su 的支持略有差异，依次尝试；
+        // 自定义路径优先，失败时回退系统默认 su。
+        val base = suTokens()
+        val candidates = listOf(
+            base,
+            base + listOf("-s", "/system/bin/sh"),
+            listOf("su"),
+            listOf("su", "-s", "/system/bin/sh"),
+        )
+        for (cmd in candidates) {
             if (tryStart(cmd)) return true
         }
         return false

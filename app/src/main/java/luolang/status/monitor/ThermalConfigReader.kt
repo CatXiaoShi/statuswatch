@@ -87,7 +87,7 @@ object ThermalConfigReader {
             zoneCount = zoneCount,
             limitTempC = limit,
             sampledAt = System.currentTimeMillis(),
-            error = if (costMs > 6000) "读取耗时 ${costMs}ms" else null,
+            error = null,
         )
     }
 

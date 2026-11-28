@@ -29,6 +29,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import luolang.status.R
+import luolang.status.ui.LocalOpaqueScheme
+import luolang.status.ui.appDialogShape
 
 private const val APP_NAME = "洛水流汐"
 private const val AUTHOR = "洛狼LewoWoff"
@@ -40,9 +42,10 @@ private const val LICENSE_URL = "https://www.apache.org/licenses/LICENSE-2.0"
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
+        val opaque = LocalOpaqueScheme.current ?: MaterialTheme.colorScheme
         Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = appDialogShape(),
+            color = opaque.surfaceContainerLow,
             modifier = Modifier.widthIn(max = 360.dp),
         ) {
             Column(

@@ -17,14 +17,14 @@ import androidx.compose.ui.unit.dp
 import luolang.status.data.Snapshot
 import luolang.status.ui.formatUptime
 import java.util.Locale
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
 
 @Composable
 fun FooterCard(snapshot: Snapshot?) {
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
     ) {
         Row(
             modifier = Modifier

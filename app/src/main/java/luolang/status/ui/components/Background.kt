@@ -1,6 +1,7 @@
 package luolang.status.ui.components
 
 import android.graphics.BitmapFactory
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,9 +13,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import luolang.status.data.AppSettings
 import luolang.status.data.BlurLevel
 import kotlinx.coroutines.Dispatchers
@@ -50,11 +54,18 @@ fun AppBackground(
     ) {
         val img = bitmap
         if (img != null) {
+            // Android 12+ 用 RenderEffect 做真正的毛玻璃模糊，低版本退回降采样模糊
+            val blurRadius = blur.radius
+            val blurModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurRadius > 0f) {
+                Modifier.blur(blurRadius.dp)
+            } else {
+                Modifier
+            }
             Image(
                 bitmap = img,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().then(blurModifier),
             )
             val dim = settings.backgroundDim.coerceIn(0f, 0.9f)
             Box(
@@ -63,6 +74,20 @@ fun AppBackground(
                     .background(
                         if (dark) Color.Black.copy(alpha = dim)
                         else Color.White.copy(alpha = dim * 0.85f),
+                    ),
+            )
+            // 毛玻璃高光：顶部偏亮、底部偏暗，配合半透明卡片形成磨砂感
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = if (dark) {
+                                listOf(Color.White.copy(alpha = 0.06f), Color.Transparent, Color.Black.copy(alpha = 0.18f))
+                            } else {
+                                listOf(Color.White.copy(alpha = 0.28f), Color.Transparent, Color.White.copy(alpha = 0.10f))
+                            },
+                        ),
                     ),
             )
         }
@@ -82,9 +107,9 @@ private fun loadBlurred(path: String, level: BlurLevel): android.graphics.Bitmap
 
     val divisor = when (level) {
         BlurLevel.OFF -> 1
-        BlurLevel.LIGHT -> 4
-        BlurLevel.MEDIUM -> 9
-        BlurLevel.STRONG -> 18
+        BlurLevel.LIGHT -> 5
+        BlurLevel.MEDIUM -> 12
+        BlurLevel.STRONG -> 22
     }
     // 最终输出宽度固定，保证不同屏幕都能铺满
     val targetWidth = 1100

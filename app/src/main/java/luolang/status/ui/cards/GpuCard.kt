@@ -27,6 +27,8 @@ import luolang.status.data.Snapshot
 import luolang.status.ui.components.Sparkline
 import luolang.status.ui.formatFreqMhz
 import java.util.Locale
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
 
 private val GpuTeal = Color(0xFF00B3A4)
 private val GpuHot = Color(0xFFFF3B30)
@@ -40,10 +42,8 @@ fun GpuCard(snapshot: Snapshot?, history: List<Float>) {
     val accent = if (load >= 80.0) GpuHot else GpuTeal
 
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(

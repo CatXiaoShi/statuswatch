@@ -43,6 +43,8 @@ import luolang.status.ui.formatBytes
 import luolang.status.ui.formatKb
 import luolang.status.ui.pagesToBytes
 import java.util.Locale
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
 
 @Composable
 fun MemoryCard(mem: MemoryInfo?, history: List<Float>, device: DeviceInfo? = null) {
@@ -59,10 +61,8 @@ fun MemoryCard(mem: MemoryInfo?, history: List<Float>, device: DeviceInfo? = nul
     }
 
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(

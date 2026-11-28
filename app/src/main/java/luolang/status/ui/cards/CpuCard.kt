@@ -30,6 +30,8 @@ import luolang.status.ui.compactCpus
 import luolang.status.ui.components.Sparkline
 import luolang.status.ui.formatFreqMhz
 import java.util.Locale
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
 
 private val CpuBlue = Color(0xFF3482FF)
 private val CpuHot = Color(0xFFFF3B30)
@@ -45,10 +47,8 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
     val cpuAvailable = snapshot?.cpuAvailable ?: true
 
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(

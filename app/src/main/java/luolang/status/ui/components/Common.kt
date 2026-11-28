@@ -29,6 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
+import luolang.status.ui.appChipShape
 
 /** 统一的大圆角卡片容器（MIUIX 风格）。 */
 @Composable
@@ -40,10 +43,8 @@ fun GlassCard(
     val base = if (onClick != null) modifier.clickable { onClick() } else modifier
     Card(
         modifier = base,
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             content()
@@ -64,15 +65,16 @@ fun PillButton(
     else MaterialTheme.colorScheme.surfaceContainerHigh
     val fg = if (selected) MaterialTheme.colorScheme.primary
     else MaterialTheme.colorScheme.onSurface
+    val shape = appChipShape()
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
+            .clip(shape)
             .background(bg)
             .then(
                 if (selected) Modifier.border(
                     1.dp,
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-                    RoundedCornerShape(50),
+                    shape,
                 ) else Modifier,
             )
             .clickable { onClick() }

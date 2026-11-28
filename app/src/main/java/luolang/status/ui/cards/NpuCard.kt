@@ -38,6 +38,8 @@ import luolang.status.ui.components.Sparkline
 import luolang.status.ui.formatFreqMhz
 import luolang.status.ui.formatInt
 import java.util.Locale
+import luolang.status.ui.appCardColor
+import luolang.status.ui.appCardShape
 
 private val NpuNormal = Color(0xFFBA68C8)
 private val NpuHot = Color(0xFFE91E63)
@@ -52,10 +54,8 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
     val powerOn = (npu?.powerState?.uppercase() ?: "OFF") == "ON"
 
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        shape = appCardShape(),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(

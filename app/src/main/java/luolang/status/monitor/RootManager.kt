@@ -18,9 +18,16 @@ object RootManager {
         return execOnce(command)
     }
 
+    private fun suTokens(): List<String> {
+        val raw = runCatching { luolang.status.data.SettingsStore.state.suPath }
+            .getOrDefault("su")
+            .ifBlank { "su" }
+        return raw.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    }
+
     /** 一次性执行，作为常驻 shell 不可用时的兜底。 */
     private fun execOnce(command: String): String? = runCatching {
-        val proc = ProcessBuilder("su", "-c", command)
+        val proc = ProcessBuilder(suTokens() + listOf("-c", command))
             .redirectErrorStream(true)
             .start()
 
@@ -33,8 +40,13 @@ object RootManager {
      * 执行 `id`，成功且为 root（uid=0）返回 true。
      */
     fun hasRoot(): Boolean {
-        // 检测阶段用一次性 su -c，避免未授权时在常驻 shell 上等待握手超时
-        val out = execOnce("id") ?: return false
-        return out.contains("uid=0") && out.contains("root")
+        // 检测阶段用一次性 su -c，避免未授权时在常驻 shell 上等待握手超时；
+        // 授权弹窗有时较慢，失败后再试一次。
+        repeat(2) {
+            val out = execOnce("id")
+            if (out != null && out.contains("uid=0") && out.contains("root")) return true
+            Thread.sleep(250)
+        }
+        return false
     }
 }

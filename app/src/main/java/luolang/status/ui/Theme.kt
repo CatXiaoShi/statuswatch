@@ -8,14 +8,21 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import luolang.status.data.AppSettings
 import luolang.status.data.DarkModeSetting
 import luolang.status.data.ThemeMode
+import luolang.status.data.UiStyle
 
 /**
  * MIUIX / HyperOS 风格主题：
@@ -100,6 +107,12 @@ val SEED_PRESETS = listOf(
     "石墨" to 0xFF6B7280.toInt(),
 )
 
+/**
+ * 二级页面（设置、温控参数、弹窗、底部详情）使用的不透明配色：
+ * 有背景图时不透出底图，避免正文看不清。
+ */
+val LocalOpaqueScheme = staticCompositionLocalOf<ColorScheme?> { null }
+
 @Composable
 fun WatchTheme(
     settings: AppSettings = AppSettings(),
@@ -127,12 +140,45 @@ fun WatchTheme(
 
         if (settings.backgroundPath != null) base.glassify(dark) else base
     }
+    val opaque = remember(settings.themeMode, settings.seedColor, dark) {
+        when {
+            settings.themeMode == ThemeMode.MONET && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                runCatching {
+                    if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                }.getOrNull()
 
-    MaterialTheme(
-        colorScheme = scheme,
-        typography = AppTypography,
-        content = content,
-    )
+            settings.themeMode == ThemeMode.CUSTOM ->
+                schemeFromSeed(Color(settings.seedColor), dark)
+
+            else -> null
+        } ?: if (dark) MiuixDark else MiuixLight
+    }
+
+    CompositionLocalProvider(
+        LocalOpaqueScheme provides opaque,
+        LocalAppStyle provides if (settings.uiStyle == UiStyle.MATERIAL3) Material3Style else MiuixStyle,
+    ) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = AppTypography,
+            content = content,
+        )
+    }
+}
+
+/** 二级页面容器：不透明的主题色背景，不使用玻璃质感。 */
+@Composable
+fun OpaquePage(content: @Composable () -> Unit) {
+    val scheme = LocalOpaqueScheme.current ?: MaterialTheme.colorScheme
+    MaterialTheme(colorScheme = scheme) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(scheme.background),
+        ) {
+            content()
+        }
+    }
 }
 
 /** 有背景图时把卡片改成半透明，露出底图。 */

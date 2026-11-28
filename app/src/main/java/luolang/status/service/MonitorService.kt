@@ -104,6 +104,11 @@ class MonitorService : Service() {
                 val interval = SettingsStore.state.intervalMs.coerceIn(100, 5000)
                 val startedAt = SystemClock.elapsedRealtime()
                 val timeout = (interval * 2L + 2000L).coerceIn(2500L, 8000L)
+                if (Engine.mode != lastMode) {
+                    lastMode = Engine.mode
+                    Monitor.resetBaseline()
+                    runCatching { Monitor.applyDevice(Monitor.loadDevice()) }
+                }
                 runCatching { Monitor.collect(timeoutMs = timeout) }
                 val spent = SystemClock.elapsedRealtime() - startedAt
                 val s = SettingsStore.state

@@ -335,6 +335,13 @@ aligned to the configured value. Settings and Tools show the last sample cost.
 
 ## Changelog
 
+### v1.2.3
+
+- NPU usage is now a selectable composite metric: Auto (max of HMX / HVX / Q6), HMX, HVX or Q6
+- Fixed HMX staying at 0 while Q6 was saturated (e.g. while running LLMs); the card labels the dominant metric
+- Charts, tiles and the overlay all use the same metric
+- New “NPU usage metric” option in Settings
+
 ### v1.2.2
 
 - Fixed bogus NPU temperatures (e.g. 102°C): only plausible zones, CPU/SoC zones excluded, median of the group

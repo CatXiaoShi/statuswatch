@@ -15,6 +15,8 @@
 ![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)
 ![License](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square)
 
+简体中文 · [**English**](README.en.md)
+
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [数据来源](#数据来源) · [构建](#构建) · [常见问题](#常见问题) · [免责声明](#免责声明)
 
 </div>

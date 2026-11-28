@@ -152,6 +152,12 @@ class MainActivity : ComponentActivity() {
             } else {
                 Gate.Ready
             }
+            // 用户显式选择 Shizuku 模式且尚未授权时，主动拉起授权弹窗
+            if (permissionMode == PermissionMode.SHIZUKU &&
+                Engine.shizukuInstalled && !Engine.shizukuGranted
+            ) {
+                Engine.requestShizuku()
+            }
             if (gate == Gate.Ready) {
                 MonitorService.start(this@MainActivity)
                 if (!MonitorService.notificationsAllowed(this@MainActivity) &&

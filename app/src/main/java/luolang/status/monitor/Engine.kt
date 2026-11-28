@@ -55,11 +55,22 @@ object Engine {
                 PermissionMode.NORMAL -> false
                 else -> RootManager.hasRoot()
             }
-            val next = when {
-                rootAvailable -> Mode.ROOT
-                pref == PermissionMode.NORMAL -> Mode.NORMAL
-                shizukuGranted -> Mode.SHIZUKU
-                else -> Mode.NORMAL
+            val next = when (pref) {
+                // 显式选择 Shizuku 时优先按 Shizuku 跑（即使设备也有 Root），
+                // 这样用户能直接验证 Shizuku 能拿到哪些数据。
+                PermissionMode.SHIZUKU -> when {
+                    shizukuGranted -> Mode.SHIZUKU
+                    rootAvailable -> Mode.ROOT
+                    else -> Mode.NORMAL
+                }
+
+                PermissionMode.NORMAL -> Mode.NORMAL
+
+                PermissionMode.AUTO -> when {
+                    rootAvailable -> Mode.ROOT
+                    shizukuGranted -> Mode.SHIZUKU
+                    else -> Mode.NORMAL
+                }
             }
             mode = next
             return next

@@ -31,7 +31,7 @@ fun ModeBanner(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     val (title, desc, color) = when (mode) {
         Mode.SHIZUKU -> Triple(
             "Shizuku 模式",
-            "可读 CPU / 内存 / 存储 / 温度与大部分 sysfs；NPU、debugfs 相关数据不可用",
+            "shell 身份：CPU / GPU / 内存 / 存储 / 温度 / dumpsys 都能读；NPU 取决于 debugfs 是否已挂载可读",
             MaterialTheme.colorScheme.primary,
         )
         else -> Triple(

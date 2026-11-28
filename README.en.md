@@ -335,6 +335,13 @@ aligned to the configured value. Settings and Tools show the last sample cost.
 
 ## Changelog
 
+### v1.2.2
+
+- Fixed bogus NPU temperatures (e.g. 102°C): only plausible zones, CPU/SoC zones excluded, median of the group
+- Fixed Q6 scalar showing millions of KCPS: KCPS is converted to a percentage using the current clock, otherwise “—”
+- NPU stats parsing now accepts both `=` and `:` separators and values with units
+- Version bumped to 1.2.2
+
 ### v1.2.1
 
 - Fixed the loading spinner overflowing the thermal config card

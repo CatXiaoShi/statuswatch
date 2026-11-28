@@ -84,6 +84,7 @@ object ShellParser {
         var hvx = 0.0
         var q6 = 0.0
         var npuClk = 0L
+        var q6Seen = false
         var npuPwr = "OFF"
         var npuLpm = 0L
 
@@ -196,11 +197,11 @@ object ShellParser {
                 key == "ZRAM_EXT" -> zramExt = value.toLongOrNull() ?: 0
                 key == "PSWPIN" -> pswpin = value.toLongOrNull() ?: 0
                 key == "PSWPOUT" -> pswpout = value.toLongOrNull() ?: 0
-                key == "NPU_HMX" -> { hmx = value.toDoubleOrNull() ?: 0.0; npuAvailable = true }
+                key == "NPU_HMX" -> { hmx = firstNumber(value); npuAvailable = true }
                 key == "NPU_AVAIL" -> if (value == "1") npuAvailable = true
-                key == "NPU_HVX" -> hvx = value.toDoubleOrNull() ?: 0.0
-                key == "NPU_Q6" -> q6 = value.toDoubleOrNull() ?: 0.0
-                key == "NPU_CLK" -> npuClk = value.toLongOrNull() ?: 0
+                key == "NPU_HVX" -> hvx = firstNumber(value)
+                key == "NPU_Q6" -> { q6 = firstNumber(value); q6Seen = true }
+                key == "NPU_CLK" -> npuClk = firstNumber(value).toLong()
                 key == "NPU_PWR" -> npuPwr = value
                 key == "NPU_LPM" -> npuLpm = value.toLongOrNull() ?: 0
                 key == "BATTCAP" -> battCap = value.toIntOrNull() ?: 0
@@ -313,9 +314,10 @@ object ShellParser {
             ),
             npu = NpuInfo(
                 available = npuAvailable,
-                hmxPct = hmx,
-                hvxPct = hvx,
+                hmxPct = hmx.coerceIn(0.0, 100.0),
+                hvxPct = hvx.coerceIn(0.0, 100.0),
                 q6Kcps = q6,
+                q6Pct = if (q6Seen) q6Percent(q6, npuClk) else -1.0,
                 clockKhz = npuClk,
                 powerState = npuPwr,
                 lpmCount = npuLpm,
@@ -360,6 +362,25 @@ object ShellParser {
             netRxRateBps = rxRate,
             netTxRateBps = txRate,
         )
+    }
+
+    /** 提取字符串里的第一个数字，兼容 `12 %`、`12 KCPS`、`1382 MHz` 等写法。 */
+    private fun firstNumber(raw: String): Double =
+        Regex("""-?\d+(?:\.\d+)?""").find(raw)?.value?.toDoubleOrNull() ?: 0.0
+
+    /**
+     * 把内核给出的 Q6 负载（KCPS）折算成利用率。
+     *
+     * 不少机型这里给的是累计/瞬时 KCPS 而非百分比；以当前时钟（kHz，等价于满负荷 KCPS）
+     * 作为分母折算，明显不合理的值返回 -1，界面显示「—」而不是编造一个百分比。
+     */
+    private fun q6Percent(kcps: Double, clockKhz: Long): Double {
+        if (kcps <= 0.0) return 0.0
+        // 少数机型这里直接给百分比
+        if (kcps <= 100.0) return kcps.coerceIn(0.0, 100.0)
+        if (clockKhz <= 0L) return -1.0
+        val pct = kcps / clockKhz * 100.0
+        return if (pct in 0.0..120.0) pct.coerceIn(0.0, 100.0) else -1.0
     }
 
     private fun isCharging(status: String): Boolean {

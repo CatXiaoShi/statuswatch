@@ -143,6 +143,8 @@ data class NpuInfo(
     val hmxPct: Double,
     val hvxPct: Double,
     val q6Kcps: Double,
+    /** Q6 折算出的利用率（%），-1 表示无法可信折算。 */
+    val q6Pct: Double = -1.0,
     val clockKhz: Long,
     val powerState: String,
     val lpmCount: Long,
@@ -226,11 +228,25 @@ data class Snapshot(
     }
 
     fun npuTempC(): Float? {
-        val key = thermalZones.filter { it.tempMillis > 0 }.firstOrNull {
-            val t = it.type.lowercase()
-            t.contains("npu") || t.contains("nsp") || t.contains("cdsp") || t.contains("aie")
+        // 只认可信范围内的读数，并排除 CPU / SoC 相关热区，避免拿到 100°C 的假值
+        val valid = thermalZones.filter { it.tempMillis in 1000L..110_000L }
+        val zones = valid.filter { z ->
+            val t = z.type.lowercase()
+            val matches = t.contains("nsp") || t.contains("npu") || t.contains("hmx") ||
+                t.contains("hvx") || t.contains("cdsp") || t.contains("aie")
+            val isCpu = t.contains("cpu") || t.contains("soc") || t.contains("cpuss")
+            matches && !isCpu
         }
-        return key?.let { it.tempMillis / 1000f }
+        if (zones.isEmpty()) return null
+        // 优先带 nsp / npu 的名字，再取中位数，避免单个虚高传感器带偏
+        val preferred = zones.filter {
+            val t = it.type.lowercase()
+            t.contains("nsp") || t.contains("npu")
+        }
+        val list = (if (preferred.isNotEmpty()) preferred else zones)
+            .map { it.tempMillis / 1000f }
+            .sorted()
+        return list[list.size / 2]
     }
 
     fun batteryTempC(): Float? = if (battery.tempMillis > 0) battery.tempMillis / 10f else null

@@ -91,7 +91,7 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
             }
 
             // 状态行：HMX 电源 + 温度
-            val temp = snapshot?.npuTempC() ?: snapshot?.socTempC()
+            val temp = snapshot?.npuTempC()
             if (temp != null || npu != null) {
                 Spacer(Modifier.height(6.dp))
                 Row(
@@ -156,7 +156,7 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
                 Column(modifier = Modifier.animateContentSize()) {
                     HelpRow("HMX", "张量核心利用率（NPU 主算力，Hexagon Matrix eXtension，本卡片显示的利用率为该值）")
                     HelpRow("HVX", "向量扩展核心利用率")
-                    HelpRow("Q6", "标量核心负载（KCPS）")
+                    HelpRow("Q6", "标量核心负载：内核给 KCPS 时按当前时钟折算成百分比，无法折算则显示原始 KCPS")
                     HelpRow("时钟", "CDSP 当前核心频率")
                     HelpRow("HMX电源", "NPU 张量核电源状态（ON/OFF）")
                     HelpRow("休眠计数", "子系统低功耗模式累计进入次数")
@@ -179,7 +179,11 @@ private fun NpuStatGrid(npu: NpuInfo?) {
 
     val items = listOf(
         "HVX 向量" to String.format(Locale.US, "%.0f%%", npu.hvxPct),
-        "Q6 标量" to String.format(Locale.US, "%.0f KCPS", npu.q6Kcps),
+        "Q6 标量" to when {
+            npu.q6Pct >= 0.0 -> String.format(Locale.US, "%.0f%%", npu.q6Pct)
+            npu.q6Kcps > 0.0 -> String.format(Locale.US, "%.0f KCPS", npu.q6Kcps)
+            else -> "—"
+        },
         "时钟" to formatFreqMhz(npu.clockKhz),
         "休眠计数" to formatInt(npu.lpmCount),
     )

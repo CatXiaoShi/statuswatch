@@ -513,12 +513,12 @@ object Monitor {
         NPUOK=0
         if [ -n "${'$'}DBG" ] && [ -f "${'$'}STAT" ]; then
           awk '
-            /HMX utilization/ { v=${'$'}0; sub(/.*=[ \t]*/,"",v); print "NPU_HMX="v }
-            /HVX utilization/ { v=${'$'}0; sub(/.*=[ \t]*/,"",v); print "NPU_HVX="v }
-            /Average Q6 load/ { v=${'$'}0; sub(/.*=[ \t]*/,"",v); print "NPU_Q6="v }
-            /Current core clock/ { v=${'$'}0; sub(/.*=[ \t]*/,"",v); print "NPU_CLK="v }
-            /HMX Power state/ { v=${'$'}0; sub(/.*:[ \t]*/,"",v); print "NPU_PWR="v }
-            /^Count = / { v=${'$'}0; sub(/.*=[ \t]*/,"",v); print "NPU_LPM="v }
+            /HMX utilization/ { v=${'$'}0; sub(/^[^:=]*[=:][ \t]*/,"",v); sub(/[^0-9.]*${'$'}/,"",v); print "NPU_HMX="v }
+            /HVX utilization/ { v=${'$'}0; sub(/^[^:=]*[=:][ \t]*/,"",v); sub(/[^0-9.]*${'$'}/,"",v); print "NPU_HVX="v }
+            /Average Q6 load/ { v=${'$'}0; sub(/^[^:=]*[=:][ \t]*/,"",v); sub(/[^0-9.]*${'$'}/,"",v); print "NPU_Q6="v }
+            /Current core clock/ { v=${'$'}0; sub(/^[^:=]*[=:][ \t]*/,"",v); sub(/[^0-9.]*${'$'}/,"",v); print "NPU_CLK="v }
+            /HMX Power state/ { v=${'$'}0; sub(/^[^:=]*[=:][ \t]*/,"",v); print "NPU_PWR="v }
+            /^Count = / { v=${'$'}0; sub(/^[^:=]*[=:][ \t]*/,"",v); sub(/[^0-9]*${'$'}/,"",v); print "NPU_LPM="v }
           ' "${'$'}STAT"
           NPUOK=1
         fi

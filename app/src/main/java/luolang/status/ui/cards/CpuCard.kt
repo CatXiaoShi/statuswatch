@@ -42,6 +42,7 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
     val temp = snapshot?.socTempC()
     val policies = snapshot?.policies.orEmpty()
     val online = snapshot?.onlineCpus ?: ""
+    val cpuAvailable = snapshot?.cpuAvailable ?: true
 
     Card(
         shape = RoundedCornerShape(26.dp),
@@ -61,23 +62,36 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = String.format(Locale.US, "%.0f%%", usage),
+                        text = if (cpuAvailable) String.format(Locale.US, "%.0f%%", usage) else "—",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                Sparkline(
-                    values = history,
-                    color = CpuBlue,
-                    modifier = Modifier
-                        .weight(1.6f)
-                        .height(48.dp),
-                )
+                if (cpuAvailable) {
+                    Sparkline(
+                        values = history,
+                        color = CpuBlue,
+                        modifier = Modifier
+                            .weight(1.6f)
+                            .height(48.dp),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1.2f))
+                }
                 if (temp != null) {
                     Spacer(Modifier.width(8.dp))
                     TempPill(temp = temp)
                 }
+            }
+
+            if (!cpuAvailable) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "当前模式读不到 /proc/stat，CPU 占用与负载无法显示；频率与温度仍可读取。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
             Spacer(Modifier.height(10.dp))
@@ -117,7 +131,7 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
                     rowCores.forEachIndexed { i, core ->
                         CoreCell(
                             core = core,
-                            load = coreLoads.getOrNull(core.index) ?: 0f,
+                            load = if (cpuAvailable) (coreLoads.getOrNull(core.index) ?: 0f) else -1f,
                         )
                     }
                     repeat(4 - rowCores.size) {
@@ -169,8 +183,13 @@ fun CpuCard(snapshot: Snapshot?, history: List<Float>) {
 
 @Composable
 private fun CoreCell(core: CpuCore, load: Float) {
-    val ratio = (load / 100f).coerceIn(0.02f, 1f)
-    val barColor = if (load >= 80f) CpuHot else CpuBlue
+    val available = load >= 0f
+    val ratio = if (available) (load / 100f).coerceIn(0.02f, 1f) else 0f
+    val barColor = when {
+        !available -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+        load >= 80f -> CpuHot
+        else -> CpuBlue
+    }
     Column(
         modifier = Modifier.width(78.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -183,7 +202,7 @@ private fun CoreCell(core: CpuCore, load: Float) {
             )
             Spacer(Modifier.width(4.dp))
             Text(
-                text = String.format(Locale.US, "%.0f%%", load),
+                text = if (available) String.format(Locale.US, "%.0f%%", load) else "—",
                 style = MaterialTheme.typography.bodySmall,
                 color = barColor,
             )

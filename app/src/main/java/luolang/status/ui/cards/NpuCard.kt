@@ -47,6 +47,7 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
     var showHelp by remember { mutableStateOf(false) }
 
     val hmx = npu?.hmxPct ?: 0.0
+    val npuAvailable = npu?.available == true
     val accent = if (hmx > 80.0) NpuHot else NpuNormal
     val powerOn = (npu?.powerState?.uppercase() ?: "OFF") == "ON"
 
@@ -69,19 +70,23 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
                         maxLines = 1,
                     )
                     Text(
-                        text = String.format(Locale.US, "%.0f%%", hmx),
+                        text = if (npuAvailable) String.format(Locale.US, "%.0f%%", hmx) else "—",
                         style = MaterialTheme.typography.headlineSmall,
                         color = accent,
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                Sparkline(
-                    values = history,
-                    color = accent,
-                    modifier = Modifier
-                        .weight(1.6f)
-                        .height(48.dp),
-                )
+                if (npuAvailable) {
+                    Sparkline(
+                        values = history,
+                        color = accent,
+                        modifier = Modifier
+                            .weight(1.6f)
+                            .height(48.dp),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1.2f))
+                }
             }
 
             // 状态行：HMX 电源 + 温度

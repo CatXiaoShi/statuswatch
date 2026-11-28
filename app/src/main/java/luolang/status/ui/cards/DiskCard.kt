@@ -37,6 +37,7 @@ import luolang.status.data.DeviceInfo
 import luolang.status.data.DiskInfo
 import luolang.status.data.Snapshot
 import luolang.status.ui.components.DualSparkline
+import luolang.status.ui.components.ExpandHint
 import luolang.status.ui.formatBytes
 import java.util.Locale
 
@@ -175,6 +176,9 @@ fun DiskCard(
                     )
                 }
             }
+
+            Spacer(Modifier.height(10.dp))
+            ExpandHint(text = "点击查看存储详情")
         }
     }
 

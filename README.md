@@ -6,8 +6,8 @@
 
 **面向 Android 的本地系统监控工具**
 
-在获得 Root 权限后，实时读取内核与厂商暴露的 `sysfs` / `debugfs` 节点，
-展示 CPU、GPU、NPU、内存、换页与功耗状态。
+在获得 Root / Shizuku 权限后，实时读取内核与厂商暴露的 `sysfs` / `debugfs` 节点，
+展示 CPU、GPU、NPU、内存、存储、温度与功耗状态；没有授权时也可以用普通模式查看基础数据。
 
 ![Platform](https://img.shields.io/badge/Android-9%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![minSdk](https://img.shields.io/badge/minSdk-28-FF6F00?style=flat-square)
@@ -22,13 +22,19 @@
 ---
 
 > [!IMPORTANT]
-> 本应用需要 **Root 权限**。首次启动会进入授权拦截页，请在 Root 管理器中授权后点击「重试」。
+> 本应用优先使用 **Root**，其次 **Shizuku**，两者都没有时可以进入 **普通模式**（部分数据不可用）。
+> 首次启动会进入授权拦截页，请在 Root 管理器授权后点击「重试」，或选择「使用普通模式」。
 > 建议在备用机或对数据无重要依赖的设备上使用。
 
 ## 界面预览
 
 <p align="center">
-  <img src="docs/screenshot-v1.1.0.jpg" width="360" alt="洛水流汐主界面" />
+  <img src="docs/screenshot-v1.2.0.jpg" width="260" alt="洛水流汐主界面（列表模式）" />
+  <img src="docs/screenshot-v1.2.0-tools.jpg" width="260" alt="工具页与温度曲线" />
+  <img src="docs/screenshot-v1.2.0-settings.jpg" width="260" alt="设置页" />
+</p>
+<p align="center">
+  <img src="docs/screenshot-v1.2.0-dark.jpg" width="260" alt="深色模式" />
 </p>
 
 ## 功能特性
@@ -76,6 +82,39 @@
 - 充电 / 放电 / 已充满状态识别
 - 手动校准：电流单位（自动 / µA / mA）、反转方向、0.5x - 2.0x 校准系数
 
+### 权限模式
+
+- **Root 模式**：`su` 只提权一次，采样复用常驻 root shell，可读全部 `/proc`、`debugfs` 与 `sysfs`
+- **Shizuku 模式**：以 shell 身份采样，可读大部分 `/proc`、`sysfs` 与 `dumpsys`，无需 Root
+- **普通模式**：不需要任何授权，只能读取应用可见的数据（CPU、内存、热区温度等）
+- 界面顶部实时标注当前模式，设置页列出各模式实际读到的能力（可用 / 不可用）
+- 设置页提供「采样自检」，一条命令看清当前模式能执行哪些操作
+
+### 显示与个性化
+
+- 显示方式：**列表**（大卡片）与**磁贴**（网格）一键切换
+- 横屏 / 平板自动切换多列布局，列表模式双列、磁贴模式三列
+- 深色模式：跟随系统 / 浅色 / 深色
+- 取色：莫奈取色（Android 12+）或自定义种子色（预设色板 + 色相 / 饱和度滑条）
+- 个性化底图：选择相册图片作为背景，支持四档模糊与暗化程度，卡片自动半透明
+- 曲线动画：新采样点平滑滑入、多序列插值过渡，不再跳变
+
+### 悬浮窗
+
+- 系统级桌面悬浮窗，可显示 CPU / GPU / NPU 占用、各类温度、内存、存储读写、功耗、网速
+- 显示项可自由勾选，不透明度可调
+- 拖动移动位置并记住坐标；点击回到应用；长按立即隐藏
+
+### 工具页
+
+- **温度曲线**：把 CPU / GPU / NPU / 存储 / 电池 / 主板中「可能是真实温度」的读数合并到一张图，可逐条开关
+- **温控参数**：只读读取系统的 ThermalService 状态、HAL 温度、内核热区与触发阈值、降温设备档位、限频策略、厂商温控节点，二级页面分组展示
+
+### 设置页
+
+- 采样间隔、显示方式、深色模式、权限与模式、
+  悬浮窗、个性化、功耗校准、关于与免责声明集中在一页
+
 ### 其他
 
 - 采样间隔可调：`0.1s / 0.2s / 0.5s / 1.0s / 2.0s / 5.0s`
@@ -83,6 +122,7 @@
 - 顶栏「关于」查看版本信息与免责声明
 - 厂商中英对照（如 MICRON → 美光、SK HYNIX → SK 海力士）
 - MIUIX / HyperOS 风格界面，支持浅色与深色
+- 采样在**前台服务**中运行，小窗、分屏、切后台都不会中断
 
 ## 快速开始
 
@@ -91,18 +131,19 @@
 | 项目 | 要求 |
 |---|---|
 | 系统版本 | Android 9（API 28）及以上 |
-| 权限 | Root（Magisk / KernelSU / SukiSU 等） |
+| 权限 | Root（Magisk / KernelSU / SukiSU 等）或 Shizuku；都没有时可用普通模式 |
+| 悬浮窗 | 需要「显示在其他应用上层」权限 |
 | 平台 | 主要面向高通骁龙设备（NPU / GPU 依赖高通节点） |
 
 ### 安装
 
-1. 从 [Releases](../../releases) 下载最新 `app-debug.apk`；
+1. 从 [Releases](../../releases) 下载最新的 APK（如 `statuswatch-v1.2.0.apk`）；
 2. 安装并打开；
 3. 在 Root 管理器中给「洛水流汐」授权；
 4. 回到应用点击「重试」，即可进入主界面。
 
 > [!NOTE]
-> 若无法通过系统安装器安装，可使用 `adb install -r app-debug.apk`。
+> 若无法通过系统安装器安装，可使用 `adb install -r <下载的 APK>`。
 
 ### 从源码构建
 
@@ -145,6 +186,11 @@ debug 产物：`app/build/outputs/apk/debug/app-debug.apk`
 | 累计写入（合计） | 汇总所有 `/sys/fs/{f2fs,ext4}/*/lifetime_write_kbytes`（排除 loop 设备） |
 | 本次开机写入 | `/proc/oplus_storage/io_metrics/forever/ufs_total_write_size_mb`（部分厂商） |
 | 内存型号 / 厂商 | `/proc/devinfo/ddr`（类型 / 厂商 / Die / 容量），回退 `/proc/hwinfo`、`dmesg`、`ro.boot.ddr_*` |
+| 温控服务 | `dumpsys thermalservice`（Thermal Status、HAL 温度、HAL 降温设备） |
+| 热区阈值 | `/sys/class/thermal/thermal_zone*/trip_point_*_temp` |
+| 降温设备 | `/sys/class/thermal/cooling_device*/{type,cur_state,max_state}` |
+| 限频状态 | `/sys/devices/system/cpu/cpufreq/policy*/{scaling_max_freq,cpuinfo_max_freq,scaling_governor}` |
+| 厂商温控 | `/proc/oplus_thermal/*`、`/sys/class/thermal/thermal_message/*`、`/proc/driver/thermal/*`、`/sys/module/*thermal*/parameters/*` |
 | 网速 | `/proc/net/dev` 差值 |
 | 开机时间 | `/proc/uptime` |
 
@@ -169,9 +215,10 @@ debug 产物：`app/build/outputs/apk/debug/app-debug.apk`
 watch/
 ├── app/src/main/
 │   ├── java/luolang/status/
-│   │   ├── data/         数据模型
-│   │   ├── monitor/      Root 检测、采集脚本、解析与采样循环
-│   │   └── ui/           主界面、Root 拦截页、关于弹窗、主题与卡片
+│   │   ├── data/         数据模型与设置存储
+│   │   ├── monitor/      模式探测（Root / Shizuku / 普通）、采集脚本、解析与采样核心
+│   │   ├── service/      前台采样服务与桌面悬浮窗
+│   │   └── ui/           概览、工具、设置、温控参数、拦截页、主题与卡片
 │   └── res/              图标与资源
 ├── docs/                 README 资源与截图
 ├── sign/                 本地签名文件（未入库）
@@ -214,9 +261,36 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## 常见问题
 
 <details>
-<summary><b>打开后一直停在「需要 Root 权限」？</b></summary>
+<summary><b>打开后停在「还没有采集权限」？</b></summary>
 
-本应用不会主动唤起 Root 管理器。请手动在 Magisk / KernelSU / SukiSU 中为「洛水流汐」授权，然后回到应用点击「重试」。
+本应用不会主动唤起 Root 管理器。请手动在 Magisk / KernelSU / SukiSU 中为「洛水流汐」授权，然后回到应用点击「重试授权」；
+也可以装好 Shizuku 后在拦截页或设置页点击「Shizuku 授权」；两者都不想用时点「使用普通模式」。
+</details>
+
+<details>
+<summary><b>普通模式和 Shizuku 模式能看什么？</b></summary>
+
+普通模式（应用自身权限）：CPU 负载与频率、内存 / Swap / ZRAM、热区温度、热区阈值等；
+GPU / NPU / 存储型号与 UFS 健康、ThermalService 数据通常读不到。
+
+Shizuku 模式（shell 身份）：在上面基础上还能读 `dumpsys`、更多 `sysfs`，以及大部分厂商节点；
+仍然无法挂载 `debugfs`，所以高通 NPU 的 `master_cdsp_stats` 依旧不可用。
+
+设置页的「各模式能拿到的数据」与「采样自检」会给出当前设备上的真实结果。
+</details>
+
+<details>
+<summary><b>悬浮窗不显示？</b></summary>
+
+需要在系统设置里给「洛水流汐」开启「显示在其他应用上层」权限（设置页可直接跳转），
+并在设置页打开「桌面悬浮窗」开关。长按悬浮窗会立即隐藏，可在设置里重新打开。
+</details>
+
+<details>
+<summary><b>小窗 / 分屏时数据不动了？</b></summary>
+
+v1.2.0 起采样放在前台服务中，与界面生命周期解耦；只要通知还在，切后台或进小窗都会继续采样。
+若系统把应用彻底冻结（如省电模式限制后台），需要在系统设置里允许后台运行。
 </details>
 
 <details>
@@ -246,10 +320,24 @@ GPU 数据依赖 kgsl 节点（`/sys/class/kgsl/kgsl-3d0`），仅高通 Adreno 
 <details>
 <summary><b>采样间隔不准？</b></summary>
 
-单次采集约需 0.2s，因此 0.1s 档实际受采集耗时限制；其余档位会按设定值对齐。
+单次采集在 Root 模式约需 0.2s，因此 0.1s 档实际受采集耗时限制；其余档位会按设定值对齐。
+设置页与工具页都会显示「本轮采集耗时」，可据此选择合适档位。
 </details>
 
 ## 更新日志
+
+### v1.2.0
+
+- 新增桌面悬浮窗：可勾选 CPU / GPU / NPU / 温度 / 内存 / 存储 / 功耗 / 网速，支持拖动与长按隐藏
+- 新增普通模式与 Shizuku 模式，自动判断各模式实际能拿到的数据
+- 新增工具页：温度合并曲线、温控参数（只读，二级页面）
+- 新增设置页：采样间隔、显示方式、深色模式、权限、悬浮窗、个性化、功耗校准集中管理
+- 新增个性化：自定义背景图 + 四档模糊 + 暗化、莫奈取色 / 自定义种子色
+- 新增列表 / 磁贴两种显示方式，横屏与平板自动多列
+- 新增卡片展开提示，明确哪些卡片有二级内容
+- 优化曲线动画：数据变化平滑插值，多序列同时过渡
+- 修复小窗 / 分屏时采样暂停：采样移入前台服务
+- 修复普通模式下 `mount` / `dmesg` 触发 seccomp 导致整段采集失败
 
 ### v1.1.0
 

@@ -35,6 +35,7 @@ private val GpuHot = Color(0xFFFF3B30)
 fun GpuCard(snapshot: Snapshot?, history: List<Float>) {
     val gpu = snapshot?.gpu
     val load = gpu?.loadPct ?: 0.0
+    val gpuAvailable = gpu?.available == true
     val temp = snapshot?.gpuTempC()
     val accent = if (load >= 80.0) GpuHot else GpuTeal
 
@@ -56,19 +57,23 @@ fun GpuCard(snapshot: Snapshot?, history: List<Float>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = String.format(Locale.US, "%.0f%%", load),
+                        text = if (gpuAvailable) String.format(Locale.US, "%.0f%%", load) else "—",
                         style = MaterialTheme.typography.headlineSmall,
                         color = accent,
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                Sparkline(
-                    values = history,
-                    color = accent,
-                    modifier = Modifier
-                        .weight(1.6f)
-                        .height(48.dp),
-                )
+                if (gpuAvailable) {
+                    Sparkline(
+                        values = history,
+                        color = accent,
+                        modifier = Modifier
+                            .weight(1.6f)
+                            .height(48.dp),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1.2f))
+                }
                 if (temp != null) {
                     Spacer(Modifier.width(8.dp))
                     TempPill(temp = temp)

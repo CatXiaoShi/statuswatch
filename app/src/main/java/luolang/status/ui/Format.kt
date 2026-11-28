@@ -55,6 +55,17 @@ fun formatRate(bps: Double): String {
     return String.format(Locale.US, "%.1f %s", v, units[u])
 }
 
+/** 磁盘速度的短格式，用于悬浮窗：12M / 820K / 0。 */
+fun formatSpeedShort(bps: Double): String {
+    if (bps <= 0) return "0"
+    return when {
+        bps >= 1024.0 * 1024 * 1024 -> String.format(Locale.US, "%.1fG", bps / (1024.0 * 1024 * 1024))
+        bps >= 1024.0 * 1024 -> String.format(Locale.US, "%.1fM", bps / (1024.0 * 1024))
+        bps >= 1024.0 -> String.format(Locale.US, "%.0fK", bps / 1024.0)
+        else -> String.format(Locale.US, "%.0fB", bps)
+    }
+}
+
 /** 千分位整数。 */
 fun formatInt(n: Long): String = String.format(Locale.US, "%,d", n)
 

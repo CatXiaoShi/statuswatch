@@ -1,13 +1,22 @@
 package luolang.status.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -16,6 +25,95 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
+
+/**
+ * 一组趋势曲线（用于合并的温度图）。
+ */
+data class ChartSeries(
+    val label: String,
+    val color: Color,
+    val values: List<Float>,
+    val visible: Boolean = true,
+)
+
+private val ChartEasing = CubicBezierEasing(0.22f, 0f, 0.15f, 1f)
+
+/**
+ * 让数据变化时曲线平滑过渡：新点从右侧滑入，整体不再「跳变」。
+ */
+@Composable
+private fun rememberAnimatedSeries(values: List<Float>, durationMs: Int = 380): List<Float> {
+    val from = remember { mutableStateOf(values) }
+    val to = remember { mutableStateOf(values) }
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(values) {
+        if (values != to.value) {
+            val mid = lerpSeries(from.value, to.value, progress.value)
+            from.value = mid
+            to.value = values
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(durationMs, easing = ChartEasing))
+        }
+    }
+    return lerpSeries(from.value, to.value, progress.value)
+}
+
+
+/**
+ * 多序列同时插值：返回 label → 当前插值后的序列。
+ */
+@Composable
+private fun rememberAnimatedSeriesMap(series: List<ChartSeries>): Map<String, List<Float>> {
+    val fromMap = remember { mutableStateMapOf<String, List<Float>>() }
+    val toMap = remember { mutableStateMapOf<String, List<Float>>() }
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(series) {
+        var changed = false
+        for (item in series) {
+            val prevTo = toMap[item.label] ?: item.values
+            if (item.values != prevTo) changed = true
+            val currentFrom = fromMap[item.label] ?: prevTo
+            fromMap[item.label] = lerpSeries(currentFrom, prevTo, progress.value)
+            toMap[item.label] = item.values
+        }
+        if (changed) {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(380, easing = ChartEasing))
+        }
+    }
+    val out = LinkedHashMap<String, List<Float>>()
+    for (item in series) {
+        out[item.label] = lerpSeries(
+            fromMap[item.label] ?: item.values,
+            toMap[item.label] ?: item.values,
+            progress.value,
+        )
+    }
+    return out
+}
+
+private fun lerpSeries(a: List<Float>, b: List<Float>, t: Float): List<Float> {
+    val n = max(a.size, b.size)
+    if (n == 0) return emptyList()
+    if (a.size == n && b.size == n) {
+        return List(n) { i -> a[i] + (b[i] - a[i]) * t }
+    }
+    fun pad(list: List<Float>): List<Float> {
+        if (list.size == n) return list
+        val head = list.firstOrNull() ?: 0f
+        return List(n - list.size) { head } + list
+    }
+    val pa = pad(a)
+    val pb = pad(b)
+    return List(n) { i -> pa[i] + (pb[i] - pa[i]) * t }
+}
 
 /**
  * MIUIX 风格柔滑折线：Catmull-Rom 平滑曲线 + 渐变填充 + 最右端呼吸灯。
@@ -26,6 +124,7 @@ fun Sparkline(
     color: Color,
     modifier: Modifier = Modifier,
     maxValue: Float = 100f,
+    minValue: Float = 0f,
 ) {
     val transition = rememberInfiniteTransition(label = "pulse")
     val pulse by transition.animateFloat(
@@ -37,21 +136,21 @@ fun Sparkline(
         ),
         label = "pulseAlpha",
     )
+    val animated = rememberAnimatedSeries(values)
 
     Canvas(modifier = modifier) {
-        if (values.isEmpty()) return@Canvas
+        if (animated.isEmpty()) return@Canvas
 
-        val max = maxValue.coerceAtLeast(1f)
-        val stepX = if (values.size == 1) 0f else size.width / (values.size - 1).toFloat()
-        val points = values.mapIndexed { i, v ->
-            val y = (1f - (v / max).coerceIn(0f, 1f)) * size.height
-            Offset(i * stepX, y)
+        val span = (maxValue - minValue).coerceAtLeast(1f)
+        val stepX = if (animated.size == 1) 0f else size.width / (animated.size - 1).toFloat()
+        val points = animated.mapIndexed { i, v ->
+            val ratio = ((v - minValue) / span).coerceIn(0f, 1f)
+            Offset(i * stepX, (1f - ratio) * size.height)
         }
 
         if (points.size >= 2) {
             val line = smoothPath(points)
 
-            // 渐变填充
             val fill = Path().apply {
                 addPath(line)
                 lineTo(points.last().x, size.height)
@@ -78,13 +177,8 @@ fun Sparkline(
             )
         }
 
-        // 呼吸灯
         val last = points.last()
-        drawCircle(
-            color = color.copy(alpha = 0.25f * pulse),
-            radius = 12f,
-            center = last,
-        )
+        drawCircle(color = color.copy(alpha = 0.25f * pulse), radius = 12f, center = last)
         drawCircle(color = color, radius = 4.5f, center = last)
     }
 }
@@ -101,11 +195,13 @@ fun DualSparkline(
     modifier: Modifier = Modifier,
     maxValue: Float = 0f,
 ) {
+    val read = rememberAnimatedSeries(readValues)
+    val write = rememberAnimatedSeries(writeValues)
     Canvas(modifier = modifier) {
-        val n = maxOf(readValues.size, writeValues.size)
+        val n = max(read.size, write.size)
         if (n == 0) return@Canvas
         val max = maxValue.coerceAtLeast(
-            (readValues + writeValues).maxOrNull()?.coerceAtLeast(1f) ?: 1f
+            (read + write).maxOrNull()?.coerceAtLeast(1f) ?: 1f,
         )
         val stepX = if (n == 1) 0f else size.width / (n - 1).toFloat()
         fun pointsOf(values: List<Float>): List<Offset> {
@@ -115,7 +211,7 @@ fun DualSparkline(
             }
         }
 
-        val readPts = pointsOf(readValues)
+        val readPts = pointsOf(read)
         if (readPts.size >= 2) {
             val line = smoothPath(readPts)
             val fill = Path().apply {
@@ -139,7 +235,7 @@ fun DualSparkline(
             )
         }
 
-        val writePts = pointsOf(writeValues)
+        val writePts = pointsOf(write)
         if (writePts.size >= 2) {
             drawPath(
                 path = smoothPath(writePts),
@@ -150,6 +246,97 @@ fun DualSparkline(
 
         readPts.lastOrNull()?.let { drawCircle(color = readColor, radius = 3.5f, center = it) }
         writePts.lastOrNull()?.let { drawCircle(color = writeColor, radius = 3.5f, center = it) }
+    }
+}
+
+/**
+ * 多序列折线（温度合并图）。
+ *
+ * 自动纵轴、水平网格、右侧当前值圆点；进入时曲线整体淡入。
+ */
+@Composable
+fun MultiLineChart(
+    series: List<ChartSeries>,
+    modifier: Modifier = Modifier,
+    minSpan: Float = 8f,
+) {
+    val visible = series.filter { it.visible && it.values.isNotEmpty() }
+    val animatedMap = rememberAnimatedSeriesMap(visible)
+    val textMeasurer = rememberTextMeasurer()
+    val axisColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+    val gridColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f)
+
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(visible.map { it.label }) {
+        appear.animateTo(1f, tween(520, easing = FastOutSlowInEasing))
+    }
+
+    Canvas(modifier = modifier) {
+        if (visible.isEmpty()) return@Canvas
+
+        val all = visible.flatMap { animatedMap[it.label].orEmpty() }
+        if (all.isEmpty()) return@Canvas
+        val rawMin = all.min()
+        val rawMax = all.max()
+        val span = max(rawMax - rawMin, minSpan)
+        val pad = span * 0.15f
+        val yMin = floor(rawMin - pad)
+        val yMax = ceil(rawMax + pad)
+        val ySpan = (yMax - yMin).coerceAtLeast(1f)
+
+        val bottomInset = 14.sp.toPx()
+        val leftInset = 30.sp.toPx()
+        val chartHeight = (size.height - bottomInset).coerceAtLeast(1f)
+        val chartWidth = (size.width - leftInset).coerceAtLeast(1f)
+
+        // 网格与刻度（3 条）
+        val step = ySpan / 2f
+        var label = yMin
+        while (label <= yMax + 0.01f) {
+            val y = (1f - (label - yMin) / ySpan) * chartHeight
+            drawLine(
+                color = gridColor,
+                start = Offset(leftInset, y),
+                end = Offset(size.width, y),
+                strokeWidth = 1.5f,
+            )
+            drawText(
+                textMeasurer = textMeasurer,
+                text = "${label.toInt()}°",
+                topLeft = Offset(2f, (y - 14.sp.toPx()).coerceAtLeast(0f)),
+                style = TextStyle(color = axisColor, fontSize = 9.sp),
+            )
+            label += step
+        }
+
+        val n = visible.maxOf { animatedMap[it.label].orEmpty().size }
+        val stepX = if (n <= 1) 0f else chartWidth / (n - 1).toFloat()
+
+        for (item in visible) {
+            val vals = animatedMap[item.label].orEmpty()
+            if (vals.size < 2) continue
+            val alpha = appear.value.coerceIn(0f, 1f)
+            val offset = n - vals.size
+            val pts = vals.mapIndexed { i, v ->
+                Offset(
+                    leftInset + (i + offset) * stepX,
+                    (1f - (v - yMin) / ySpan).coerceIn(0f, 1f) * chartHeight,
+                )
+            }
+            drawPath(
+                path = smoothPath(pts),
+                color = item.color.copy(alpha = 0.35f + 0.65f * alpha),
+                style = Stroke(width = 3.2f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+            drawCircle(color = item.color, radius = 3.2f, center = pts.last())
+        }
+
+        drawText(
+            textMeasurer = textMeasurer,
+            text = "最近 $n 个采样点",
+            topLeft = Offset(leftInset, size.height - bottomInset + 1f),
+            style = TextStyle(color = axisColor, fontSize = 9.sp),
+        )
     }
 }
 

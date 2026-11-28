@@ -166,6 +166,8 @@ data class NetInfo(
  */
 data class Snapshot(
     val cpuUsagePct: Double,
+    /** 是否能读到 /proc/stat（普通模式下部分系统会禁止）。 */
+    val cpuAvailable: Boolean = true,
     val cores: List<CpuCore>,
     /** 每核占用率（与 cores 的 index 对齐）。 */
     val coreLoads: List<Float> = emptyList(),
@@ -232,4 +234,78 @@ data class Snapshot(
     }
 
     fun batteryTempC(): Float? = if (battery.tempMillis > 0) battery.tempMillis / 10f else null
+
+    /**
+     * 合并所有「可能是真实温度」的来源，返回按序列去重后的温度（°C）。
+     *
+     * 每个序列只取该类别中数值最高的热区；主板 / 环境取未被前几类占用的热区，
+     * 避免同一传感器在图表里重复出现。
+     */
+    fun temps(): Map<TempSeries, Float> {
+        val out = linkedMapOf<TempSeries, Float>()
+        val valid = thermalZones.filter { it.tempMillis > 0 }
+        val used = mutableSetOf<String>()
+
+        fun pick(series: TempSeries, vararg needles: String): Float? {
+            val zone = valid
+                .filter { z ->
+                    val t = z.type.lowercase()
+                    needles.any { t.contains(it) } && z.type !in used
+                }
+                .maxByOrNull { it.tempMillis }
+                ?: return null
+            used += zone.type
+            val v = zone.tempMillis / 1000f
+            out[series] = v
+            return v
+        }
+
+        // CPU：内核通常命名为 cpu-0-0 / cpuss-0 / soc_thermal
+        pick(
+            TempSeries.CPU,
+            "cpu-", "cpuss", "cpu_", "mtktscpu", "tsens", "soc_thermal", "soc",
+            "ap_thermal", "cluster", "big", "little", "gold", "silver",
+        )
+        pick(TempSeries.GPU, "gpuss", "gpu")
+        pick(TempSeries.NPU, "npu", "nsp", "cdsp", "aie", "mdm")
+        pick(TempSeries.DISK, "ufs", "emmc", "storage", "nvme", "mmc")
+        // 电池：优先 power_supply 的电池温度
+        val batt = batteryTempC()
+        if (batt != null && batt > 0f) out[TempSeries.BATTERY] = batt
+        // 主板 / 环境：剩余热区中最高者
+        val board = valid.filter { it.type !in used }.maxByOrNull { it.tempMillis }
+        if (board != null) out[TempSeries.BOARD] = board.tempMillis / 1000f
+
+        // 兜底：一个热区都没有时，至少给出 SoC 温度
+        if (out.isEmpty()) socTempC()?.let { out[TempSeries.CPU] = it }
+        return out
+    }
+}
+
+/** 温度图表的序列。 */
+enum class TempSeries(val label: String) {
+    CPU("CPU"),
+    GPU("GPU"),
+    NPU("NPU"),
+    DISK("存储"),
+    BATTERY("电池"),
+    BOARD("主板"),
+}
+
+/** 二阶展开页里的一行只读参数。 */
+data class ThermalRow(val label: String, val value: String)
+
+/** 温控参数分组。 */
+data class ThermalSection(val title: String, val rows: List<ThermalRow>, val note: String? = null)
+
+/** 系统温控配置快照（只读）。 */
+data class ThermalConfig(
+    val sections: List<ThermalSection> = emptyList(),
+    val status: String = "",
+    val zoneCount: Int = 0,
+    val limitTempC: Float? = null,
+    val sampledAt: Long = 0L,
+    val error: String? = null,
+) {
+    val isEmpty: Boolean get() = sections.isEmpty()
 }

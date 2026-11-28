@@ -225,7 +225,10 @@ object ShellParser {
             }
         }
 
-        val stat = cpuStat ?: return null
+        // 少数系统（含 SELinux 严格的 HyperOS）禁止应用读取 /proc/stat，
+        // 此时仍返回快照，仅把 CPU 标记为不可用，其余数据照常展示。
+        val cpuAvailable = cpuStat != null
+        val stat = cpuStat ?: CpuStat(0, 0, 0, 0, 0, 0, 0, 0)
 
         // CPU 占用率（两次采样差值）
         val cpuUsage = computeUsage(prevCpu, stat)
@@ -282,6 +285,7 @@ object ShellParser {
 
         return Snapshot(
             cpuUsagePct = cpuUsage,
+            cpuAvailable = cpuAvailable,
             cores = sortedCores.map { c -> c.copy(maxKhz = maxFreqs[c.index] ?: c.maxKhz) },
             coreLoads = coreLoads,
             coreStats = coreStats,

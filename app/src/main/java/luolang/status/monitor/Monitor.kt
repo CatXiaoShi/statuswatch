@@ -226,8 +226,10 @@ object Monitor {
             cpuHistory = if (dressed.cpuAvailable) append(current.cpuHistory, dressed.cpuUsagePct.toFloat())
             else current.cpuHistory,
             memHistory = append(current.memHistory, dressed.mem.ramPct),
-            npuHistory = if (dressed.npu.available) append(current.npuHistory, dressed.npu.hmxPct.toFloat())
-            else current.npuHistory,
+            npuHistory = if (dressed.npu.available) append(
+                current.npuHistory,
+                dressed.npu.usagePct(luolang.status.data.SettingsStore.state.npuMetric).toFloat(),
+            ) else current.npuHistory,
             gpuHistory = if (dressed.gpu.available) append(current.gpuHistory, dressed.gpu.loadPct.toFloat())
             else current.gpuHistory,
             diskReadHistory = append(current.diskReadHistory, (dressed.disk.readBps / 1048576.0).toFloat()),

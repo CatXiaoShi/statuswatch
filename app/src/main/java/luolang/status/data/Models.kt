@@ -148,7 +148,32 @@ data class NpuInfo(
     val clockKhz: Long,
     val powerState: String,
     val lpmCount: Long,
-)
+) {
+    /** Q6 折算值是否可信。 */
+    val q6Known: Boolean get() = q6Pct >= 0.0
+
+    /** 按选择的指标计算利用率（%）。 */
+    fun usagePct(metric: NpuMetric): Double = when (metric) {
+        NpuMetric.HMX -> hmxPct
+        NpuMetric.HVX -> hvxPct
+        NpuMetric.Q6 -> if (q6Known) q6Pct else 0.0
+        NpuMetric.AUTO -> maxOf(
+            hmxPct,
+            hvxPct,
+            if (q6Known) q6Pct else 0.0,
+        )
+    }
+
+    /** 自动模式下当前由哪个指标主导。 */
+    fun dominantMetric(): NpuMetric {
+        val candidates = listOfNotNull(
+            NpuMetric.HMX to hmxPct,
+            NpuMetric.HVX to hvxPct,
+            if (q6Known) NpuMetric.Q6 to q6Pct else null,
+        )
+        return candidates.maxByOrNull { it.second }?.first ?: NpuMetric.HMX
+    }
+}
 
 data class BatteryInfo(
     val capacityPct: Int,

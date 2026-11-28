@@ -224,7 +224,11 @@ class OverlayController(private val context: Context) {
                 OverlayItem.CPU_TEMP -> snap.socTempC()?.let { "${it.roundToInt()}°" } ?: "—"
                 OverlayItem.GPU -> if (snap.gpu.available) "${snap.gpu.loadPct.roundToInt()}%" else "—"
                 OverlayItem.GPU_TEMP -> snap.gpuTempC()?.let { "${it.roundToInt()}°" } ?: "—"
-                OverlayItem.NPU -> if (snap.npu.available) "${snap.npu.hmxPct.roundToInt()}%" else "—"
+                OverlayItem.NPU -> if (snap.npu.available) {
+                    "${snap.npu.usagePct(SettingsStore.state.npuMetric).roundToInt()}%"
+                } else {
+                    "—"
+                }
                 OverlayItem.MEM -> "${snap.mem.ramPct.roundToInt()}%"
                 OverlayItem.DISK -> "${formatSpeedShort(snap.disk.readBps)}/${formatSpeedShort(snap.disk.writeBps)}"
                 OverlayItem.BATTERY_TEMP -> snap.batteryTempC()?.let { "${it.roundToInt()}°" } ?: "—"

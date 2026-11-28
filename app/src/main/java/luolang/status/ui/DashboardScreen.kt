@@ -69,7 +69,7 @@ fun DashboardScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     HeaderCard(device = state.device, snapshot = snapshot)
                 }
-                items(tiles(state)) { tile ->
+                items(tiles(state, settings)) { tile ->
                     MetricTile(
                         title = tile.title,
                         value = tile.value,
@@ -146,7 +146,7 @@ private data class Tile(
     val maxValue: Float = 100f,
 )
 
-private fun tiles(state: Monitor.State): List<Tile> {
+private fun tiles(state: Monitor.State, settings: AppSettings): List<Tile> {
     val snap: Snapshot? = state.snapshot
     val device: DeviceInfo? = state.device
     val cpuTemp = snap?.socTempC()
@@ -203,11 +203,22 @@ private fun tiles(state: Monitor.State): List<Tile> {
         ),
         Tile(
             title = "NPU",
-            value = if (npu?.available == true) String.format(Locale.US, "%.0f", npu.hmxPct) else "—",
+            value = if (npu?.available == true) {
+                String.format(Locale.US, "%.0f", npu.usagePct(settings.npuMetric))
+            } else {
+                "—"
+            },
             unit = if (npu?.available == true) "%" else null,
             subtitle = if (npu?.available == true) {
                 listOfNotNull(
-                    "HMX",
+                    when (settings.npuMetric) {
+                        luolang.status.data.NpuMetric.HMX -> "HMX"
+                        luolang.status.data.NpuMetric.HVX -> "HVX"
+                        luolang.status.data.NpuMetric.Q6 -> "Q6"
+                        luolang.status.data.NpuMetric.AUTO -> npu.dominantMetric().let {
+                            if (it == luolang.status.data.NpuMetric.Q6) "Q6" else it.name
+                        }
+                    },
                     npuTemp?.let { String.format(Locale.US, "%.0f°C", it) },
                 ).joinToString(" · ")
             } else {

@@ -49,9 +49,16 @@ private val NpuHot = Color(0xFFE91E63)
 fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
     var showHelp by remember { mutableStateOf(false) }
 
-    val hmx = npu?.hmxPct ?: 0.0
+    val metric = luolang.status.data.SettingsStore.state.npuMetric
+    val usage = npu?.usagePct(metric) ?: 0.0
     val npuAvailable = npu?.available == true
-    val accent = if (hmx > 80.0) NpuHot else NpuNormal
+    val accent = if (usage > 80.0) NpuHot else NpuNormal
+    // 自动模式下标注当前由哪个指标主导（部分机型 HMX 不上报，实际负载在 Q6 / HVX 上）
+    val drivenBy = if (metric == luolang.status.data.NpuMetric.AUTO && npuAvailable) {
+        npu?.dominantMetric()
+    } else {
+        null
+    }
     val powerOn = (npu?.powerState?.uppercase() ?: "OFF") == "ON"
 
     Card(
@@ -70,12 +77,27 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
-                    Txt(
-                        text = if (npuAvailable) String.format(Locale.US, "%.0f%%", hmx) else "—",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = accent,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Txt(
+                            text = if (npuAvailable) String.format(Locale.US, "%.0f%%", usage) else "—",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = accent,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (drivenBy != null) {
+                            Spacer(Modifier.size(6.dp))
+                            Txt(
+                                text = when (drivenBy) {
+                                    luolang.status.data.NpuMetric.Q6 -> "Q6"
+                                    luolang.status.data.NpuMetric.HVX -> "HVX"
+                                    else -> "HMX"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 6.dp),
+                            )
+                        }
+                    }
                 }
                 if (npuAvailable) {
                     Sparkline(
@@ -119,6 +141,14 @@ fun NpuCard(npu: NpuInfo?, snapshot: Snapshot?, history: List<Float>) {
                     if (temp != null) {
                         Spacer(Modifier.size(8.dp))
                         TempPill(temp = temp)
+                    }
+                    if (npu != null && npu.lpmCount > 0) {
+                        Spacer(Modifier.size(8.dp))
+                        Txt(
+                            text = "休眠 " + formatInt(npu.lpmCount),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -178,6 +208,7 @@ private fun NpuStatGrid(npu: NpuInfo?) {
     }
 
     val items = listOf(
+        "HMX 张量" to String.format(Locale.US, "%.0f%%", npu.hmxPct),
         "HVX 向量" to String.format(Locale.US, "%.0f%%", npu.hvxPct),
         "Q6 标量" to when {
             npu.q6Pct >= 0.0 -> String.format(Locale.US, "%.0f%%", npu.q6Pct)
@@ -185,7 +216,6 @@ private fun NpuStatGrid(npu: NpuInfo?) {
             else -> "—"
         },
         "时钟" to formatFreqMhz(npu.clockKhz),
-        "休眠计数" to formatInt(npu.lpmCount),
     )
 
     Column {

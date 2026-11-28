@@ -53,6 +53,7 @@ import luolang.status.data.OverlayItem
 import luolang.status.data.PermissionMode
 import luolang.status.data.SettingsStore
 import luolang.status.data.ThemeMode
+import luolang.status.data.NpuMetric
 import luolang.status.data.UiStyle
 import luolang.status.monitor.Engine
 import luolang.status.monitor.Probes

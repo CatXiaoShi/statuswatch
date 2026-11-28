@@ -243,6 +243,7 @@ object I18n {
         "热区数量" to "Thermal zones",
         "降温设备" to "Cooling devices",
         "内核热区" to "Kernel thermal zones",
+        "休眠 " to "LPM ",
         "内核降温设备" to "Kernel cooling devices",
         "限频状态" to "Frequency limits",
         "内核温控参数" to "Kernel thermal params",
@@ -393,6 +394,13 @@ object I18n {
         "作者" to "Author",
         "开源协议 · Apache License 2.0" to "License · Apache License 2.0",
         "版本" to "Version",
+        "NPU 利用率指标" to "NPU usage metric",
+        "自动" to "Auto",
+        "HMX 张量" to "HMX tensor",
+        "HVX 向量" to "HVX vector",
+        "Q6 标量" to "Q6 scalar",
+        "部分机型跑大模型时 HMX 不上报、负载集中在 Q6 / HVX；「自动」取三者最大值，并在卡片上标注主导指标。"
+            to "On some devices HMX is not reported while running LLMs and the load shows on Q6 / HVX; Auto takes the maximum of the three and labels the dominant metric.",
         "项目地址" to "Project",
     )
 

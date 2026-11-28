@@ -34,6 +34,19 @@ enum class UiStyle(val label: String) {
     MATERIAL3("MD3"),
 }
 
+/** NPU 利用率取哪个指标（部分机型 HMX 不上报，需要看 HVX / Q6）。 */
+enum class NpuMetric(val label: String) {
+    AUTO("自动（取最大）"),
+    HMX("HMX 张量"),
+    HVX("HVX 向量"),
+    Q6("Q6 标量"),
+    ;
+
+    companion object {
+        fun of(name: String): NpuMetric = entries.firstOrNull { it.name == name } ?: AUTO
+    }
+}
+
 /** 权限模式。 */
 enum class PermissionMode(val label: String) {
     AUTO("自动"), NORMAL("普通模式"), SHIZUKU("Shizuku 模式")
@@ -82,6 +95,7 @@ data class AppSettings(
     val suPath: String = "su",
     val uiStyle: UiStyle = UiStyle.MIUIX,
     val language: AppLanguage = AppLanguage.ZH,
+    val npuMetric: NpuMetric = NpuMetric.AUTO,
     val powerUnit: String = "auto",
     val powerInvert: Boolean = false,
     val powerScale: Float = 1f,
@@ -169,6 +183,7 @@ object SettingsStore {
                 ?.let { runCatching { UiStyle.valueOf(it) }.getOrNull() } ?: d.uiStyle,
             language = sp.getString(K_LANGUAGE, d.language.name)
                 ?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() } ?: d.language,
+            npuMetric = NpuMetric.of(sp.getString(K_NPU_METRIC, d.npuMetric.name) ?: d.npuMetric.name),
             powerUnit = sp.getString(K_POWER_UNIT, d.powerUnit) ?: d.powerUnit,
             powerInvert = sp.getBoolean(K_POWER_INVERT, d.powerInvert),
             powerScale = sp.getFloat(K_POWER_SCALE, d.powerScale),
@@ -195,6 +210,7 @@ object SettingsStore {
             .putString(K_SU_PATH, s.suPath)
             .putString(K_UI_STYLE, s.uiStyle.name)
             .putString(K_LANGUAGE, s.language.name)
+            .putString(K_NPU_METRIC, s.npuMetric.name)
             .putString(K_POWER_UNIT, s.powerUnit)
             .putBoolean(K_POWER_INVERT, s.powerInvert)
             .putFloat(K_POWER_SCALE, s.powerScale)
@@ -219,6 +235,7 @@ object SettingsStore {
     private const val K_SU_PATH = "su_path"
     private const val K_UI_STYLE = "ui_style"
     private const val K_LANGUAGE = "language"
+    private const val K_NPU_METRIC = "npu_metric"
     private const val K_POWER_UNIT = "power_unit"
     private const val K_POWER_INVERT = "power_invert"
     private const val K_POWER_SCALE = "power_scale"

@@ -329,6 +329,15 @@ GPU 数据依赖 kgsl 节点（`/sys/class/kgsl/kgsl-3d0`），仅高通 Adreno 
 
 ## 更新日志
 
+### v1.2.4
+
+- 修复 Shizuku 授权后应用仍显示「未授权」：以真实 shell 能力为准判断授权，兼容不返回授权回调的第三方 Shizuku 分支
+- 授权弹窗关闭后自动轮询结果，授权成功立即切换到 Shizuku 模式，无需手动重试
+- 拦截页新增「Shizuku 授权」入口，并提示先在 Shizuku 里启动服务
+- 回到前台时自动复查授权状态；Shizuku 服务断开时自动回退模式
+- 设置页显示 Shizuku 服务版本与连接状态，便于排查
+- 声明 `moe.shizuku.client.V3_SUPPORT`，兼容 Sui 等实现
+
 ### v1.2.3
 
 - NPU 利用率改为可选的复合指标：自动（HMX / HVX / Q6 取最大）、HMX、HVX、Q6

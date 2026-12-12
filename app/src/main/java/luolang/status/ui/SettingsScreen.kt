@@ -1,5 +1,6 @@
 package luolang.status.ui
 
+import android.widget.Toast
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -250,6 +251,31 @@ fun SettingsScreen(
                     if (Engine.mode == Mode.NORMAL && settings.permissionMode != PermissionMode.NORMAL) {
                         OutlinedButton(onClick = actions.useNormalMode) { Txt("使用普通模式") }
                     }
+                }
+
+                if (settings.shizukuEnabled) {
+                    Spacer(Modifier.height(8.dp))
+                    Txt(
+                        text = when {
+                            !Engine.shizukuInstalled -> "未检测到 Shizuku（未安装或应用列表不可见）"
+                            !ShizukuShell.available() -> "Shizuku 服务未运行：请先打开 Shizuku 并启动服务"
+                            Engine.shizukuGranted -> "Shizuku 已授权 · 服务版本 ${ShizukuShell.version()}"
+                            else -> "Shizuku 服务在线（v${ShizukuShell.version()}），尚未授权"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = {
+                            val info = ShizukuShell.diagnose(context)
+                            runCatching {
+                                val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                                        as android.content.ClipboardManager
+                                cm.setPrimaryClip(android.content.ClipData.newPlainText("Shizuku", info))
+                            }
+                            Toast.makeText(context, "Shizuku 诊断已复制：$info", Toast.LENGTH_LONG).show()
+                        },
+                    ) { Txt("复制 Shizuku 诊断") }
                 }
 
                 Spacer(Modifier.height(12.dp))

@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import luolang.status.data.PermissionMode
 import luolang.status.data.SettingsStore
-import moe.shizuku.server.IShizukuService
 import rikka.shizuku.Shizuku
 
 /** 数据采集的工作模式。 */
@@ -49,9 +48,8 @@ object Engine {
     fun detect(context: Context, pref: PermissionMode = SettingsStore.state.permissionMode): Mode {
         detecting = true
         try {
-            // 关闭 Shizuku 支持时完全不接触 Shizuku，也不会出现在其授权列表中
-            val shizukuOn = SettingsStore.state.shizukuEnabled
-            shizukuInstalled = shizukuOn && ShizukuShell.installed(context)
+            // 是否「已安装」始终如实反映，方便界面引导；开关只决定要不要去请求授权
+            shizukuInstalled = ShizukuShell.installed(context)
             shizukuGranted = shizukuInstalled && ShizukuShell.granted()
             rootAvailable = when (pref) {
                 PermissionMode.NORMAL -> false
@@ -108,31 +106,72 @@ object Engine {
 
     private fun available(): Boolean = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
 
-    /** 请求 Shizuku 授权；返回是否成功拉起。关闭 Shizuku 支持时不做任何事。 */
-    fun requestShizuku(): Boolean {
-        if (!SettingsStore.state.shizukuEnabled) return false
-        val ok = runCatching {
-            if (!Shizuku.pingBinder()) return false
-            Shizuku.requestPermission(ShizukuShell.REQUEST_CODE)
-            true
-        }.getOrDefault(false)
-        return ok
+    /**
+     * 重新查询一次 Shizuku 授权状态并同步到界面状态。
+     *
+     * 授权弹窗是另一个应用（Shizuku 管理器）弹出的，回调在我们这边不一定能收到，
+     * 所以界面会在请求后轮询这个函数，直到真的变成已授权或超时。
+     *
+     * @return 当前是否已授权
+     */
+    fun recheckShizuku(): Boolean {
+        val now = shizukuInstalled && ShizukuShell.granted()
+        val pref = SettingsStore.state.permissionMode
+        if (now) {
+            shizukuGranted = true
+            val useShizuku = when (pref) {
+                PermissionMode.SHIZUKU -> true
+                PermissionMode.AUTO -> !rootAvailable
+                PermissionMode.NORMAL -> false
+            }
+            if (useShizuku && mode != Mode.SHIZUKU) {
+                mode = Mode.SHIZUKU
+                onModeChanged?.invoke()
+            }
+        } else if (shizukuGranted) {
+            shizukuGranted = false
+            if (mode == Mode.SHIZUKU) {
+                mode = if (rootAvailable) Mode.ROOT else Mode.NORMAL
+            }
+            onModeChanged?.invoke()
+        }
+        return shizukuGranted
     }
 
-    /** 绑定 Shizuku 授权结果监听（重复调用安全）。 */
+    /** 请求 Shizuku 授权；返回是否成功拉起。 */
+    fun requestShizuku(): Boolean {
+        if (!available()) return false
+        // 已经授权过就直接同步状态，不再弹窗
+        if (ShizukuShell.granted()) {
+            shizukuGranted = true
+            recheckShizuku()
+            return true
+        }
+        return ShizukuShell.requestPermission()
+    }
+
+    /** 绑定 Shizuku 授权结果监听（重复调用会先清掉旧的，避免回调叠加）。 */
     fun bindShizukuListeners() {
         runCatching {
             Shizuku.addRequestPermissionResultListener { _, grantResult ->
-                shizukuGranted = grantResult == PackageManager.PERMISSION_GRANTED
-                if (shizukuGranted) {
-                    mode = if (rootAvailable) Mode.ROOT else Mode.SHIZUKU
+                // 不管结果码如何都以真实能力为准，避免分支实现返回码不一致
+                if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                    shizukuGranted = true
                 }
-                onModeChanged?.invoke()
+                recheckShizuku()
             }
         }
         runCatching {
             Shizuku.addBinderReceivedListener {
-                shizukuGranted = ShizukuShell.granted()
+                recheckShizuku()
+            }
+        }
+        runCatching {
+            Shizuku.addBinderDeadListener {
+                shizukuGranted = false
+                if (mode == Mode.SHIZUKU) {
+                    mode = if (rootAvailable) Mode.ROOT else Mode.NORMAL
+                }
                 onModeChanged?.invoke()
             }
         }

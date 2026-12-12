@@ -19,11 +19,13 @@ import androidx.compose.runtime.SideEffect
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
@@ -35,7 +37,9 @@ import luolang.status.monitor.Mode
 import luolang.status.monitor.Monitor
 import luolang.status.service.MonitorService
 import luolang.status.ui.components.AppBackground
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -45,6 +49,14 @@ private enum class Gate { Checking, NeedsPermission, Ready }
 private const val EXTRA_SHOT = "shot"
 
 class MainActivity : ComponentActivity() {
+
+    /** 每次回到前台自增，用来触发一次授权状态复查。 */
+    private var resumeTick by mutableIntStateOf(0)
+
+    override fun onResume() {
+        super.onResume()
+        resumeTick++
+    }
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) saveBackground(uri)
@@ -144,6 +156,20 @@ class MainActivity : ComponentActivity() {
         var gate by remember { mutableStateOf(Gate.Checking) }
         var nonce by remember { mutableIntStateOf(0) }
         val permissionMode = settings.permissionMode
+        val scope = rememberCoroutineScope()
+        // 每次自动拉起弹窗只做一次，避免重组时反复弹窗
+        var autoRequested by remember { mutableStateOf(false) }
+
+        // 授权结果一到就重新检测，模式和拦截页都会跟着刷新
+        DisposableEffect(Unit) {
+            Engine.onModeChanged = { nonce++ }
+            onDispose { Engine.onModeChanged = null }
+        }
+
+        // 从 Shizuku 管理器切回来时补一次检查（弹窗授权后回调不一定能收到）
+        LaunchedEffect(resumeTick) {
+            if (Engine.recheckShizuku()) nonce++
+        }
 
         LaunchedEffect(permissionMode, nonce) {
             gate = Gate.Checking
@@ -155,12 +181,14 @@ class MainActivity : ComponentActivity() {
             } else {
                 Gate.Ready
             }
-            // 用户显式选择 Shizuku 模式且尚未授权时，主动拉起授权弹窗
-            if (permissionMode == PermissionMode.SHIZUKU &&
+            // 用户显式选择 Shizuku 模式且尚未授权时，主动拉起一次授权弹窗
+            if (!autoRequested &&
+                permissionMode == PermissionMode.SHIZUKU &&
                 SettingsStore.state.shizukuEnabled &&
                 Engine.shizukuInstalled && !Engine.shizukuGranted
             ) {
-                Engine.requestShizuku()
+                autoRequested = true
+                requestShizukuWithPolling(scope) { nonce++ }
             }
             if (gate == Gate.Ready) {
                 MonitorService.start(this@MainActivity)
@@ -178,7 +206,12 @@ class MainActivity : ComponentActivity() {
             useNormalMode = {
                 SettingsStore.update { it.copy(permissionMode = PermissionMode.NORMAL) }
             },
-            requestShizuku = { Engine.requestShizuku() },
+            requestShizuku = {
+                if (!SettingsStore.state.shizukuEnabled) {
+                    SettingsStore.update { it.copy(shizukuEnabled = true) }
+                }
+                requestShizukuWithPolling(scope) { nonce++ }
+            },
             requestOverlay = {
                 runCatching {
                     overlayPermissionLauncher.launch(
@@ -214,6 +247,12 @@ class MainActivity : ComponentActivity() {
                     finishAffinity()
                     Process.killProcess(Process.myPid())
                 },
+                onRequestShizuku = {
+                    if (!SettingsStore.state.shizukuEnabled) {
+                        SettingsStore.update { it.copy(shizukuEnabled = true) }
+                    }
+                    requestShizukuWithPolling(scope) { nonce++ }
+                },
                 requesting = false,
             )
 
@@ -222,6 +261,34 @@ class MainActivity : ComponentActivity() {
                 settings = settings,
                 actions = actions,
             )
+        }
+    }
+
+    /**
+     * 请求 Shizuku 授权并轮询结果。
+     *
+     * 授权弹窗属于 Shizuku 管理器，结果回调在本应用侧不一定能收到（不同分支实现有差异），
+     * 所以这里以真实能力探测为准：授权一旦生效就刷新界面，超时则给出可操作的提示。
+     */
+    private fun requestShizukuWithPolling(scope: CoroutineScope, onGranted: () -> Unit) {
+        val started = Engine.requestShizuku()
+        if (!started) {
+            Toast.makeText(this, "Shizuku 服务未运行，请先打开 Shizuku 并启动服务", Toast.LENGTH_LONG).show()
+            return
+        }
+        scope.launch {
+            repeat(50) {
+                delay(400)
+                if (Engine.recheckShizuku()) {
+                    onGranted()
+                    return@launch
+                }
+            }
+            Toast.makeText(
+                this@MainActivity,
+                "还没有拿到授权，请在 Shizuku 里确认「洛水流汐」已允许",
+                Toast.LENGTH_LONG,
+            ).show()
         }
     }
 

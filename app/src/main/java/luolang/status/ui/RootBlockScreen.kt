@@ -71,6 +71,7 @@ fun RootBlockScreen(
     onUseNormal: () -> Unit,
     onExit: () -> Unit,
     requesting: Boolean = false,
+    onRequestShizuku: () -> Unit = {},
 ) {
     Box(
         modifier = Modifier
@@ -161,6 +162,19 @@ fun RootBlockScreen(
                     Spacer(Modifier.size(8.dp))
                 }
                 Txt(if (requesting) "检测中…" else "重试授权")
+            }
+            if (Engine.shizukuInstalled && !Engine.shizukuGranted) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onRequestShizuku, modifier = Modifier.fillMaxWidth()) {
+                    Txt("Shizuku 授权")
+                }
+                Spacer(Modifier.height(6.dp))
+                Txt(
+                    text = "在 Shizuku 的弹窗里点「允许」后，这里会自动变成已授权。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onUseNormal, modifier = Modifier.fillMaxWidth()) {

@@ -32,13 +32,33 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!--
+            Shizuku 的 binder 投递口。
+
+            官网示例会给这个 provider 加 android:permission="moe.shizuku.manager.permission.API_V23"，
+            那个权限只由「Shizuku 管理器」这个应用持有。但 Shizuku NEXT / Sui 这类以 shell（uid 2000）
+            身份运行服务的分支，是由服务进程直接来打开这个 provider 投递 binder，
+            uid 2000 并不持有 API_V23，于是会被系统拒绝：
+
+                Permission Denial: opening provider rikka.shizuku.ShizukuProvider
+                from (null) (pid=..., uid=2000) requires moe.shizuku.manager.permission.API_V23
+
+            结果就是 pingBinder() 永远为 false，点授权没有任何弹窗。
+            这里不再声明 provider 权限，官方 Shizuku 与 shell 分支都能投递 binder。
+            代价是任意应用理论上都能调用这个 provider 伪造 binder；本应用只做只读采集，
+            不接受外部指令，伪造最多导致读数异常。
+        -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
             android:multiprocess="false"
             android:enabled="true"
-            android:exported="true"
-            android:permission="moe.shizuku.manager.permission.API_V23" />
+            android:exported="true" />
+
+        <!-- 兼容 Sui / 第三方 Shizuku 分支：声明使用新版客户端协议 -->
+        <meta-data
+            android:name="moe.shizuku.client.V3_SUPPORT"
+            android:value="true" />
     </application>
 
 </manifest>
